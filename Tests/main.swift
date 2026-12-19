@@ -10,6 +10,8 @@ i18nTests(resources: resources.appendingPathComponent("localizations"))
 keepAwakeTests()
 moduleConfigTests()
 browserTests()
+saveBatchTests()
+configurationTests()
 
 if failureCount > 0 {
     print("\(failureCount) failure(s)")
