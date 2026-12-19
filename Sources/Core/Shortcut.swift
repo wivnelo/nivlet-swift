@@ -38,7 +38,7 @@ struct Shortcut: Hashable {
         return Shortcut(key: key, mods: Modifier.allCases.filter(flags.contains))
     }
 
-    private static func asciiUppercased(_ text: String) -> String {
+    static func asciiUppercased(_ text: String) -> String {
         String(String.UnicodeScalarView(text.unicodeScalars.map { ("a"..."z").contains($0) ? Unicode.Scalar($0.value - 32)! : $0 }))
     }
 

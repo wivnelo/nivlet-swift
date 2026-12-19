@@ -8,6 +8,8 @@ generalConfigTests()
 windowLayoutTests()
 i18nTests(resources: resources.appendingPathComponent("localizations"))
 keepAwakeTests()
+moduleConfigTests()
+browserTests()
 
 if failureCount > 0 {
     print("\(failureCount) failure(s)")
