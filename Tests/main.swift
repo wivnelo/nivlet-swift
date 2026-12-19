@@ -11,10 +11,11 @@ keepAwakeTests()
 moduleConfigTests()
 browserTests()
 saveBatchTests()
-configurationTests()
+configurationTests(example: URL(fileURLWithPath: CommandLine.arguments[2]))
 shortcutBookTests()
 clipboardHistoryTests()
 systemReadingsTests()
+translationPlanTests()
 
 if failureCount > 0 {
     print("\(failureCount) failure(s)")

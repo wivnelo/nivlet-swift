@@ -1,0 +1,51 @@
+
+window.runSaveFeedbackRegression=function(data){
+ const check=(ok,message)=>{if(!ok)throw new Error(message)},oldSend=send,oldTimeout=window.setTimeout,oldClear=window.clearTimeout;
+ const timers=new Map();let serial=0,requests=[];
+ const status=document.getElementById('status');
+ try{
+  send=value=>requests.push(value);
+  window.setTimeout=(fn,ms)=>{const id=++serial;timers.set(id,{fn,ms});return id};window.clearTimeout=id=>timers.delete(id);
+  window.receive({...data,ok:true,action:'load',message:''});window.showSection('generalSection');
+  const field=document.getElementById('showMenu');field.checked=!field.checked;updateSaveState();
+  document.getElementById('saveSettings').click();const batch=requests.at(-1);check(batch.action==='saveAllSettings'&&Object.keys(batch.pages).join(',')==='generalSection','Footer no longer submits the dirty settings batch');
+  const general=batch.pages.generalSection.config;
+  window.receive({...data,ok:true,action:'saveAllSettings',requestID:batch.requestID,general,autoLaunch:batch.pages.generalSection.autoLaunch,saveBatch:{ok:true,results:[{page:'generalSection',status:'saved'}]}});
+  check(status.textContent===t('所有修改已保存')&&status.dataset.result==='success'&&!saveAllCoordinator.saving,'Batch success missing or still pending');
+  const timer=[...timers.values()].find(timer=>timer.ms===3000);check(timer,'Success does not expire after 3 seconds');
+  window.receive({...data,ok:true,action:'refreshPermissionsSilent',message:''});check(status.textContent===t('所有修改已保存'),'Silent refresh cleared feedback');
+  timer.fn();check(!status.textContent,'Success did not expire');
+  window.receive({...data,ok:true,action:'saveGeneral',general,message:'Synthetic success'});window.showSection('systemSection');
+  check(!status.textContent&&![...timers.values()].some(timer=>timer.ms===3000),'Navigation retained success/timer');
+  window.showSection('generalSection');field.checked=!general.showMenu;updateSaveState();
+  window.receive({...data,ok:true,action:'saveSystem',message:'Other page saved'});check(!status.textContent,'Background page save leaked success');
+  window.receive({...data,ok:false,action:'saveGeneral',message:t('无法修改启动设置，请在系统设置中检查登录项')});
+  check(status.textContent===t('无法修改启动设置，请在系统设置中检查登录项')&&!document.querySelector('.save-error'),'Backend error must be in footer only');
+  check(field.checked!==general.showMenu&&dirtyPages().includes('generalSection'),'Error lost draft');
+  window.receive({...data,ok:true,action:'refreshPermissionsSilent',message:''});check(status.dataset.result==='error','Silent refresh erased error');
+  window.showSection('systemSection');check(!status.textContent,'Error leaked to another page');window.showSection('generalSection');check(status.dataset.result==='error','Returning lost page error');
+  field.dispatchEvent(new Event('change',{bubbles:true}));check(!footerErrors.has('generalSection'),'Editing retained stale backend error');
+  window.receive({...data,ok:false,action:'saveGeneral',message:''});check(status.textContent.includes(t('保存失败，修改尚未保存。')),'Empty failure lacks fallback');
+  document.getElementById('cancelSettings').click();check(!footerErrors.has('generalSection'),'Discard retained backend error');
+  window.showSection('windowSection');const key=document.getElementById('left-key');key.value='Q';
+  for(const mod of Object.keys(mods))document.getElementById('left-'+mod).checked=false;
+  updateSaveState();check(key.getAttribute('aria-invalid')==='true'&&key.getAttribute('aria-describedby')==='status','Invalid shortcut not linked to footer');
+  check(status.textContent.includes(t('至少选择 Control、Option 或 Command')),'Modifier error missing in footer');
+  key.value='';updateSaveState();check(!key.hasAttribute('aria-invalid')&&!status.textContent,'Fixed shortcut retained error');
+  window.showSection('launcherSection');
+  for(const id of ['one','two','three','four'])window.addLauncherRule({bundleID:'com.example.'+id,name:id,shortcut:{key:'C',mods:['alt']}});
+  updateSaveState();check(document.querySelectorAll('#launcherRules [aria-invalid=true]').length===4,'All four conflicts must be marked');
+  check(status.textContent===t('快捷键重复，请修改红框中的设置。'),'Duplicate footer must be concise and unique');
+  check(!document.querySelector('.shortcut-conflicts,.field-error,.save-error,.rule-notice'),'Error text duplicated outside footer');
+  const count=requests.length;document.getElementById('saveLauncher').click();check(requests.length===count,'Invalid save reached backend');
+  const launcherKeys=[...document.querySelectorAll('.launcher-key')];launcherKeys.forEach((input,index)=>input.value=String(index+1));updateSaveState();check(!status.textContent,'Resolved conflicts retained footer');
+  launcherKeys[0].value='F12';launcherKeys[1].value='Q';for(const flag of launcherKeys[1].closest('.launcher-rule').querySelectorAll('[data-mod]'))flag.checked=false;
+  updateSaveState();check(status.textContent===t('有多项设置需要修正，请检查红框。'),'Mixed errors not summarized');
+  window.showSection('browserSection');addBrowserRule({domain:'same.example',browser:data.browsers[0].id});addBrowserRule({domain:'SAME.EXAMPLE.',browser:data.browsers[0].id});updateSaveState();
+  check(document.querySelectorAll('#browserRules [aria-invalid=true]').length===2&&status.textContent===t('域名重复，请修改红框中的设置。'),'Domain conflict not in footer');
+  window.showSection('clipSection');window.receive({...data,ok:false,action:'saveClipboard',message:t('排除应用须填写有效 Bundle ID')});
+  check(status.textContent===t('排除应用须填写有效 Bundle ID')&&document.getElementById('clipExcluded').closest('details').open,'Clipboard error missing in footer');
+  window.receive({...data,ok:true,action:'refreshPermissionsSilent',language:'en',translations:data.testTranslations.en});window.showSection('browserSection');check(status.textContent==='Duplicate domain. Update the fields marked in red.','Footer translation missing');
+  return 'Footer-only errors, four conflict red fields, modifiers, mixed errors, domain duplicates, save blocking, page-local backend errors, drafts and translations passed';
+ }finally{clearStatus();window.setTimeout=oldTimeout;window.clearTimeout=oldClear;send=oldSend;window.receive({...data,ok:true,action:'load',message:''})}
+};

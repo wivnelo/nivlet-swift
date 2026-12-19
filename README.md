@@ -7,29 +7,33 @@ Ported from `wivnelo/Nivlet` at `6fd4c8f` (2.1.3 / Build 70). Upgrades from 2.1.
 ## Build and test
 
 ```sh
-sh scripts/test.sh            # Core logic tests
-sh scripts/build.sh Debug     # build/Debug/Nivlet.app, Bundle ID dev.local.DesktopToolkit.dev
-sh scripts/build.sh Release   # build/Release/Nivlet.app, Bundle ID dev.local.DesktopToolkit, with Sparkle
+sh scripts/test-all.sh            # everything below
+sh scripts/test.sh                # Core logic tests
+sh scripts/test-settings-ui.sh    # settings page regression groups, run in WKWebView by the Debug app
+sh scripts/build.sh Debug         # build/Debug/Nivlet.app, Bundle ID dev.local.DesktopToolkit.dev
+sh scripts/build.sh Release       # build/Release/Nivlet.app, Bundle ID dev.local.DesktopToolkit, with Sparkle
 ```
 
-No Xcode project: `swiftc` compiles `Sources/Core` (Foundation only, covered by `Tests`) and `Sources/App` (AppKit, Carbon, WebKit) straight into the app.
+No Xcode project: `swiftc` compiles `Sources/Core` (Foundation only, covered by `Tests`), `Sources/App` (AppKit, Carbon, WebKit) and `Sources/Capture` straight into one binary.
+The capture and translate helper is the same binary started with `--capture-helper`; `--recognize`, `--prewarm` and `--permission` work as before.
 Debug builds use their own Bundle ID, so they never read or write the settings of an installed Nivlet.
 
 ## Layout
 
 | Path | Contents |
 |---|---|
-| `Sources/Core` | Settings values and storage, i18n, shortcut and settings validation, window geometry, keep-awake state |
-| `Sources/App` | App lifecycle, main and status menus, global hotkeys, HUD alerts, settings window, Sparkle loader |
+| `Sources/Core` | Settings values and storage, i18n, validation, shortcut conflicts, URL routing, clipboard history rules, batch save, configuration import/export, keep-awake state |
+| `Sources/App` | App lifecycle, module runtimes (`Modules`), settings window and bridge (`Settings`), hotkeys, menus, alerts, Sparkle loader (`Platform`) |
+| `Sources/Capture` | Screenshot, annotation, OCR, pins and translation, from Nivlet's capture helper |
 | `Resources/settings.html` | Settings page, unchanged from Nivlet 2.1.3 |
 | `Resources/localizations` | UI dictionaries (en, zh-Hant, ja; zh-Hans is the source text) and main menu titles |
 
 ## Progress
 
 - [x] Foundation: Store, I18n, Shortcut validation, Hotkey, Alert, main menu, single instance, Sparkle loader, build and CI
-- [ ] Settings bridge with the full `reply` state
-- [ ] Modules: windows → launcher → input method → clipboard → browser → system info → keep awake and sleep → capture and translate → import/export and batch save → updates
-- [ ] Remaining Lua, JS and Python tests
+- [x] Settings bridge with every action and the full `reply` state
+- [x] Modules: windows, launcher, input method, clipboard, browser routing, system info, keep awake and sleep, capture and translate, import/export and batch save, updates
+- [x] Tests: Lua logic ported to Swift suites; settings page JS tests and UI groups; OCR recognition
 - [ ] Packaging: DMG, signing, notarization, upgrade from 2.1.3 on a real machine
 
 The main menu keeps the App, Edit and Window menus. Hammerspoon's File menu (Reload Config, Console) and Help menu are dropped, since nothing in Nivlet uses them.

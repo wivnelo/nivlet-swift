@@ -22,6 +22,12 @@ jobs:
       - name: Core tests
         run: sh scripts/test.sh
 
+      - name: Settings page tests
+        run: for test_file in Tests/settings-js/*.js; do node "$test_file"; done
+
+      - name: Settings UI tests in WKWebView
+        run: sh scripts/test-settings-ui.sh
+
       - name: Release build
         run: sh scripts/build.sh Release
 

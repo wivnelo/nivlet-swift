@@ -1,0 +1,80 @@
+{
+  "format": "Nivlet",
+  "version": 1,
+  "modules": {
+    "general": {
+      "showMenu": true,
+      "appearance": "system",
+      "language": "system",
+      "sleepShortcut": false
+    },
+    "windows": {
+      "enabled": false,
+      "shortcuts": {}
+    },
+    "input": {
+      "enabled": false,
+      "rules": []
+    },
+    "clipboard": {
+      "enabled": false,
+      "limit": 50,
+      "minutes": 30,
+      "images": true,
+      "persistent": false,
+      "excluded": [
+        "com.apple.Passwords",
+        "com.1password.1password",
+        "com.agilebits.onepassword7",
+        "com.bitwarden.desktop"
+      ]
+    },
+    "popupShortcut": {
+      "key": "V",
+      "mods": [
+        "cmd",
+        "shift"
+      ]
+    },
+    "system": {
+      "network": true,
+      "cpu": true,
+      "memory": true,
+      "disk": true,
+      "ipv4": true,
+      "ipv6": true,
+      "date": true,
+      "lunar": true
+    },
+    "browser": {
+      "enabled": false,
+      "defaultBrowser": "com.apple.Safari",
+      "rules": [],
+      "appRules": []
+    },
+    "launcher": {
+      "enabled": false,
+      "rules": []
+    },
+    "capture": {
+      "enabled": false,
+      "shortcut": {
+        "key": "F1",
+        "mods": []
+      },
+      "saveDirectory": "~/Pictures/Nivlet",
+      "format": "png",
+      "snapWindows": true,
+      "loupe": true
+    },
+    "translate": {
+      "enabled": false,
+      "selectionTrigger": "doubleAlt",
+      "screenshotTrigger": "doubleCtrl",
+      "mode": "auto",
+      "remember": true,
+      "showSource": true,
+      "autoCopy": false
+    }
+  }
+}

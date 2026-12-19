@@ -157,7 +157,7 @@ func saveBatchTests() {
     }
 }
 
-func configurationTests() {
+func configurationTests(example: URL) {
     let defaults: [String: Value] = [
         "general": GeneralConfig.defaults.value, "windows": WindowsConfig.defaults.value, "input": InputConfig.defaults.value,
         "clipboard": ClipboardConfig.defaults.value, "popupShortcut": false, "system": SystemConfig.defaults.value,
@@ -215,6 +215,11 @@ func configurationTests() {
         state["popupShortcut"] = ["key": "K", "mods": ["ctrl"]]
         expect(manager.export()["modules"]["popupShortcut"]["key"] == "K" && manager.export(defaults: true)["modules"]["popupShortcut"] == false)
         state = defaults
+    }
+    suite("Configuration example matches the default export") {
+        let document = try Value(json: Data(contentsOf: example))
+        expect(document["modules"]["popupShortcut"] == Shortcut.defaultPopup.value)
+        expect((try? manager.prepare(document)) != nil)
     }
     suite("Configuration apply, rollback and round trip") {
         stored = [:]
