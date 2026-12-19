@@ -13,6 +13,8 @@ browserTests()
 saveBatchTests()
 configurationTests()
 shortcutBookTests()
+clipboardHistoryTests()
+systemReadingsTests()
 
 if failureCount > 0 {
     print("\(failureCount) failure(s)")
