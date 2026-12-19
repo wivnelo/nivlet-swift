@@ -14,8 +14,17 @@ sh scripts/build.sh Debug         # build/Debug/Nivlet.app, Bundle ID dev.local.
 sh scripts/build.sh Release       # build/Release/Nivlet.app, Bundle ID dev.local.DesktopToolkit, with Sparkle
 ```
 
-No Xcode project: `swiftc` compiles `Sources/Core` (Foundation only, covered by `Tests`), `Sources/App` (AppKit, Carbon, WebKit) and `Sources/Capture` straight into one binary.
-The capture and translate helper is the same binary started with `--capture-helper`; `--recognize`, `--prewarm` and `--permission` work as before.
+Release packaging signs with Developer ID, notarizes and staples the app and a ULFO DMG into `build/dist`:
+
+```sh
+NIVLET_SIGN_IDENTITY="Developer ID Application: …" NIVLET_NOTARY_PROFILE=<notarytool profile> \
+NIVLET_BUILD_NUMBER=<build> NIVLET_DMGBUILD=<dmgbuild> python3 scripts/package.py
+python3 scripts/update-feed.py build/dist/Nivlet-<version>-build<build>-arm64.zip --notes <notes.md> \
+    --download-url <zip url> --release-url <release page> --output appcast.xml
+```
+
+No Xcode project: `swiftc` compiles `Sources/Core` (Foundation only, covered by `Tests`) and `Sources/App` (AppKit, Carbon, WebKit) into the app, and `Sources/Capture` into `Contents/Helpers/capture-helper`.
+The helper keeps its own executable, as in Nivlet 2.1.3: a second process started from the app's own executable would register as a second copy of the app, and quit requests, updates and logout could reach it instead of the app.
 Debug builds use their own Bundle ID, so they never read or write the settings of an installed Nivlet.
 
 ## Layout
@@ -34,7 +43,8 @@ Debug builds use their own Bundle ID, so they never read or write the settings o
 - [x] Settings bridge with every action and the full `reply` state
 - [x] Modules: windows, launcher, input method, clipboard, browser routing, system info, keep awake and sleep, capture and translate, import/export and batch save, updates
 - [x] Tests: Lua logic ported to Swift suites; settings page JS tests and UI groups; OCR recognition
-- [ ] Packaging: DMG, signing, notarization, upgrade from 2.1.3 on a real machine
+- [x] Packaging: Developer ID signing, notarization, ULFO DMG, signed update feed
+- [x] Sparkle upgrade 2.1.3 → 3.0.0 on an M1 Pro with a local feed: settings, clipboard history and permissions kept
 
 The main menu keeps the App, Edit and Window menus. Hammerspoon's File menu (Reload Config, Console) and Help menu are dropped, since nothing in Nivlet uses them.
 

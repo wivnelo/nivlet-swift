@@ -12,13 +12,15 @@ esac
 app="$root/build/$configuration/Nivlet.app"
 contents="$app/Contents"
 rm -rf "$app"
-mkdir -p "$contents/MacOS" "$contents/Resources" "$contents/Frameworks"
+mkdir -p "$contents/MacOS" "$contents/Helpers" "$contents/Resources" "$contents/Frameworks"
 
-xcrun swiftc "$@" -swift-version 5 -warnings-as-errors -target arm64-apple-macos13.0 \
-    -module-cache-path "$root/build/ModuleCache" -Xlinker -dead_strip \
-    -Xlinker -weak_framework -Xlinker Translation -Xlinker -weak_framework -Xlinker _Translation_SwiftUI \
-    "$root"/Sources/Core/*.swift "$root"/Sources/App/*.swift "$root"/Sources/App/*/*.swift "$root"/Sources/Capture/*.swift \
-    -o "$contents/MacOS/Nivlet"
+compile() {
+    xcrun swiftc "$@" -swift-version 5 -warnings-as-errors -target arm64-apple-macos13.0 \
+        -module-cache-path "$root/build/ModuleCache" -Xlinker -dead_strip
+}
+compile "$@" "$root"/Sources/Core/*.swift "$root"/Sources/App/*.swift "$root"/Sources/App/*/*.swift -o "$contents/MacOS/Nivlet"
+compile "$@" -Xlinker -weak_framework -Xlinker Translation -Xlinker -weak_framework -Xlinker _Translation_SwiftUI \
+    "$root"/Sources/Capture/*.swift -o "$contents/Helpers/capture-helper"
 
 sed -e "s/__BUNDLE_ID__/$bundle_id/" -e "s/__VERSION__/$version/" -e "s/__BUILD__/$build_number/" \
     "$root/Resources/Info.plist" > "$contents/Info.plist"
@@ -26,26 +28,33 @@ cp "$root/Resources/settings.html" "$contents/Resources/"
 cp -R "$root/Resources/localizations" "$root/Resources/assets" "$contents/Resources/"
 cp "$root/LICENSE" "$root/Resources/THIRD-PARTY-NOTICES.md" "$contents/Resources/"
 
-iconset="$root/build/AppIcon.iconset"
-rm -rf "$iconset" && mkdir -p "$iconset"
+catalog="$root/build/Icon.xcassets"
+iconset="$catalog/AppIcon.appiconset"
+rm -rf "$catalog" && mkdir -p "$iconset" "$root/build/icon"
+images=""
 for size in 16 32 128 256 512; do
-    sips -z "$size" "$size" "$root/Resources/assets/nivlet-icon.png" --out "$iconset/icon_${size}x${size}.png" >/dev/null
-    double=$((size * 2))
-    sips -z "$double" "$double" "$root/Resources/assets/nivlet-icon.png" --out "$iconset/icon_${size}x${size}@2x.png" >/dev/null
+    for scale in 1 2; do
+        sips -z $((size * scale)) $((size * scale)) "$root/Resources/assets/nivlet-icon.png" --out "$iconset/icon_${size}@${scale}x.png" >/dev/null
+        images="$images{\"filename\":\"icon_${size}@${scale}x.png\",\"idiom\":\"mac\",\"scale\":\"${scale}x\",\"size\":\"${size}x${size}\"},"
+    done
 done
-iconutil -c icns "$iconset" -o "$contents/Resources/AppIcon.icns"
-rm -rf "$iconset" "$contents/Resources/assets/nivlet-icon.png"
+printf '{"images":[%s],"info":{"author":"xcode","version":1}}' "${images%,}" > "$iconset/Contents.json"
+printf '{"info":{"author":"xcode","version":1}}' > "$catalog/Contents.json"
+xcrun actool "$catalog" --compile "$root/build/icon" --platform macosx --minimum-deployment-target 13.0 \
+    --app-icon AppIcon --output-partial-info-plist "$root/build/icon/partial.plist" >/dev/null
+cp "$root/build/icon/AppIcon.icns" "$contents/Resources/AppIcon.icns"
+rm -rf "$catalog" "$root/build/icon" "$contents/Resources/assets/nivlet-icon.png"
 sips -z 160 160 "$root/Resources/assets/nivlet-icon.png" --out "$contents/Resources/assets/nivlet-icon.png" >/dev/null
 
 if [ "$configuration" = Release ]; then
     sh "$root/scripts/fetch-sparkle.sh"
-    ditto "$root/vendor/sparkle-2.10.0/Sparkle.framework" "$contents/Frameworks/Sparkle.framework"
+    ditto --arch arm64 "$root/vendor/sparkle-2.10.0/Sparkle.framework" "$contents/Frameworks/Sparkle.framework"
+    for part in Headers PrivateHeaders Modules; do
+        rm -rf "$contents/Frameworks/Sparkle.framework/$part" "$contents/Frameworks/Sparkle.framework/Versions/B/$part"
+    done
     printf '\n## Sparkle 2.10.0\n\n' >> "$contents/Resources/THIRD-PARTY-NOTICES.md"
     cat "$root/vendor/sparkle-2.10.0/LICENSE" >> "$contents/Resources/THIRD-PARTY-NOTICES.md"
-    strip -rSTx "$contents/MacOS/Nivlet"
-    codesign --force --sign - --entitlements "$root/Resources/Nivlet.entitlements" "$app"
-else
-    codesign --force --sign - "$app"
+    strip -rSTx "$contents/MacOS/Nivlet" "$contents/Helpers/capture-helper"
 fi
-codesign --verify --deep --strict "$app"
+sh "$root/scripts/sign.sh" "$app"
 echo "$app"

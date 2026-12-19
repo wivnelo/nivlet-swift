@@ -48,6 +48,8 @@ final class CaptureService {
         stopHelper()
     }
 
+    private static let helper = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/capture-helper")
+
     private var isRunning: Bool { helper?.isRunning == true }
 
     @discardableResult
@@ -113,7 +115,8 @@ final class CaptureService {
 
     private func startHelper() -> String? {
         if isRunning { return nil }
-        guard let executable = Bundle.main.executableURL else { return i18n.t("截图组件缺失，请重新安装 Nivlet") }
+        let executable = Self.helper
+        guard FileManager.default.isExecutableFile(atPath: executable.path) else { return i18n.t("截图组件缺失，请重新安装 Nivlet") }
         ready = false
         buffer = Data()
         let process = Process()
@@ -240,7 +243,7 @@ final class CaptureService {
             waiters.forEach { $0(self.permission) }
         }
         let fresh = {
-            guard let executable = Bundle.main.executableURL else { return deliver(nil) }
+            let executable = Self.helper
             let process = Process()
             process.executableURL = executable
             process.arguments = ["--permission"]

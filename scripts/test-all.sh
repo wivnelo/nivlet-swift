@@ -8,6 +8,6 @@ run() { if "$@" >"$log" 2>&1; then echo "PASS $*"; else echo "FAIL $*"; tail -20
 run sh scripts/test.sh
 for test_file in Tests/settings-js/*.js; do run node "$test_file"; done
 run sh scripts/test-settings-ui.sh
-run python3 Tests/app/capture_recognition.py build/Debug/Nivlet.app/Contents/MacOS/Nivlet
+run python3 Tests/app/capture_recognition.py build/Debug/Nivlet.app/Contents/Helpers/capture-helper
 run python3 -I scripts/check-privacy.py --repo .
 exit "$failed"

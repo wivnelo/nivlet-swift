@@ -1,10 +1,5 @@
 import AppKit
 
-let helperModes: Set<String> = ["--capture-helper", "--recognize", "--prewarm", "--permission"]
-if CommandLine.arguments.dropFirst().contains(where: helperModes.contains) {
-    CaptureHelper.run(arguments: CommandLine.arguments)
-}
-
 #if DEBUG
 if let index = CommandLine.arguments.firstIndex(of: "--settings-ui-tests"), CommandLine.arguments.count > index + 2 {
     setvbuf(stdout, nil, _IOLBF, 0)
