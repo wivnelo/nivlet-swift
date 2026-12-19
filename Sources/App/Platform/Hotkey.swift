@@ -27,6 +27,9 @@ final class HotkeyCenter {
         "5": kVK_ANSI_5, "6": kVK_ANSI_6, "7": kVK_ANSI_7, "8": kVK_ANSI_8, "9": kVK_ANSI_9,
         "left": kVK_LeftArrow, "right": kVK_RightArrow, "up": kVK_UpArrow, "down": kVK_DownArrow,
         "return": kVK_Return, "=": kVK_ANSI_Equal, "-": kVK_ANSI_Minus,
+        "F1": kVK_F1, "F2": kVK_F2, "F3": kVK_F3, "F4": kVK_F4, "F5": kVK_F5, "F6": kVK_F6, "F7": kVK_F7, "F8": kVK_F8, "F9": kVK_F9,
+        "F10": kVK_F10, "F11": kVK_F11, "F12": kVK_F12, "F13": kVK_F13, "F14": kVK_F14, "F15": kVK_F15, "F16": kVK_F16, "F17": kVK_F17,
+        "F18": kVK_F18, "F19": kVK_F19,
     ]
 
     private var actions: [UInt32: () -> Void] = [:]
@@ -93,5 +96,22 @@ final class HotkeyCenter {
             case .shift: return flags | UInt32(shiftKey)
             }
         }
+    }
+}
+
+final class HotkeyGroup {
+    private var hotkeys: [Hotkey] = []
+
+    var isEmpty: Bool { hotkeys.isEmpty }
+
+    func bind(_ shortcut: Shortcut, action: @escaping () -> Void) -> Bool {
+        guard let hotkey = HotkeyCenter.shared.register(shortcut, action: action) else { return false }
+        hotkeys.append(hotkey)
+        return true
+    }
+
+    func clear() {
+        hotkeys.forEach { $0.unregister() }
+        hotkeys = []
     }
 }

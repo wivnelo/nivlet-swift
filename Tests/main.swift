@@ -12,6 +12,7 @@ moduleConfigTests()
 browserTests()
 saveBatchTests()
 configurationTests()
+shortcutBookTests()
 
 if failureCount > 0 {
     print("\(failureCount) failure(s)")

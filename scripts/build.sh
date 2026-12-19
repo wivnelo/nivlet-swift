@@ -16,7 +16,9 @@ mkdir -p "$contents/MacOS" "$contents/Resources" "$contents/Frameworks"
 
 xcrun swiftc "$@" -swift-version 5 -warnings-as-errors -target arm64-apple-macos13.0 \
     -module-cache-path "$root/build/ModuleCache" -Xlinker -dead_strip \
-    "$root"/Sources/Core/*.swift "$root"/Sources/App/*.swift -o "$contents/MacOS/Nivlet"
+    -Xlinker -weak_framework -Xlinker Translation -Xlinker -weak_framework -Xlinker _Translation_SwiftUI \
+    "$root"/Sources/Core/*.swift "$root"/Sources/App/*.swift "$root"/Sources/App/*/*.swift "$root"/Sources/Capture/*.swift \
+    -o "$contents/MacOS/Nivlet"
 
 sed -e "s/__BUNDLE_ID__/$bundle_id/" -e "s/__VERSION__/$version/" -e "s/__BUILD__/$build_number/" \
     "$root/Resources/Info.plist" > "$contents/Info.plist"

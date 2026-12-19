@@ -249,3 +249,37 @@ func configurationTests() {
         }
     }
 }
+
+func shortcutBookTests() {
+    let left = Shortcut(key: "left", mods: [.ctrl])
+    var pages = ShortcutPages(general: .defaults, windows: WindowsConfig(enabled: false, shortcuts: [.left: left]), launcher: .defaults,
+                              popup: .defaultPopup, capture: .defaults)
+    let book = ShortcutBook { pages }
+
+    suite("Shortcut book: live conflicts follow each module's rules") {
+        expect(book.conflict(left, for: .windows) == nil)
+        expect(book.conflict(left, for: .popup) == .windows)
+        expect(book.conflictMessage([left], for: .popup) == "剪贴板快捷键与窗口管理配置重复")
+        expect(book.conflict(.sleep, for: .windows) == nil)
+        pages.general.sleepShortcut = true
+        expect(book.conflictMessage([.sleep], for: .windows) == "Command + L 与已有快捷键冲突")
+        expect(book.conflict(.defaultPopup, for: .windows) == .popup)
+        expect(book.conflictMessage([.defaultPopup], for: .windows) == "窗口快捷键与剪贴板菜单配置重复")
+        let f1 = Shortcut(key: "F1", mods: [])
+        expect(book.conflict(f1, for: .launcher) == nil)
+        pages.capture.enabled = true
+        expect(book.conflictMessage([f1], for: .launcher) == "应用快捷键与窗口管理或剪贴板菜单重复")
+        expect(book.conflict(nil, for: .launcher) == nil)
+    }
+    suite("Shortcut book: batch candidates replace live state and count disabled capture") {
+        var candidate = pages
+        candidate.capture.enabled = false
+        candidate.windows.shortcuts = [:]
+        book.candidates = candidate
+        expect(book.conflict(left, for: .popup) == nil)
+        expect(book.conflict(Shortcut(key: "F1", mods: []), for: .windows) == .capture)
+        expect(book.conflictMessage([Shortcut(key: "F1", mods: [])], for: .windows) == "快捷键与应用启动配置重复")
+        book.candidates = nil
+        expect(book.conflict(left, for: .popup) == .windows)
+    }
+}
