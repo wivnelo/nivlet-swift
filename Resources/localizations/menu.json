@@ -1,0 +1,257 @@
+{
+ "About Nivlet": {
+  "ja": "Nivlet について",
+  "zh-Hans": "关于 Nivlet",
+  "zh-Hant": "關於 Nivlet"
+ },
+ "Bring All to Front": {
+  "ja": "すべてを手前に移動",
+  "zh-Hans": "全部前置",
+  "zh-Hant": "將所有視窗移至最前"
+ },
+ "Capitalize": {
+  "ja": "語頭を大文字にする",
+  "zh-Hans": "首字母大写",
+  "zh-Hant": "字首大寫"
+ },
+ "Check Document Now": {
+  "ja": "今すぐ書類をチェック",
+  "zh-Hans": "立即检查文稿",
+  "zh-Hant": "立即檢查文件"
+ },
+ "Check Grammar With Spelling": {
+  "ja": "スペルと一緒に文法をチェック",
+  "zh-Hans": "检查拼写时检查语法",
+  "zh-Hant": "檢查拼字時檢查文法"
+ },
+ "Check Spelling While Typing": {
+  "ja": "入力中にスペルチェック",
+  "zh-Hans": "输入时检查拼写",
+  "zh-Hant": "輸入時檢查拼字"
+ },
+ "Check for Updates...": {
+  "ja": "アップデートを確認…",
+  "zh-Hans": "检查更新…",
+  "zh-Hant": "檢查更新…"
+ },
+ "Close": {
+  "ja": "閉じる",
+  "zh-Hans": "关闭",
+  "zh-Hant": "關閉"
+ },
+ "Copy": {
+  "ja": "コピー",
+  "zh-Hans": "拷贝",
+  "zh-Hant": "拷貝"
+ },
+ "Correct Spelling Automatically": {
+  "ja": "スペルを自動的に修正",
+  "zh-Hans": "自动纠正拼写",
+  "zh-Hant": "自動修正拼字"
+ },
+ "Cut": {
+  "ja": "カット",
+  "zh-Hans": "剪切",
+  "zh-Hant": "剪下"
+ },
+ "Data Detectors": {
+  "ja": "データ検出",
+  "zh-Hans": "数据检测器",
+  "zh-Hant": "資料偵測器"
+ },
+ "Delete": {
+  "ja": "削除",
+  "zh-Hans": "删除",
+  "zh-Hant": "刪除"
+ },
+ "Edit": {
+  "ja": "編集",
+  "zh-Hans": "编辑",
+  "zh-Hant": "編輯"
+ },
+ "Find": {
+  "ja": "検索",
+  "zh-Hans": "查找",
+  "zh-Hant": "尋找"
+ },
+ "Find Next": {
+  "ja": "次を検索",
+  "zh-Hans": "查找下一个",
+  "zh-Hant": "尋找下一個"
+ },
+ "Find Previous": {
+  "ja": "前を検索",
+  "zh-Hans": "查找上一个",
+  "zh-Hant": "尋找上一個"
+ },
+ "Find and Replace…": {
+  "ja": "検索と置換…",
+  "zh-Hans": "查找并替换…",
+  "zh-Hant": "尋找並取代…"
+ },
+ "Find…": {
+  "ja": "検索…",
+  "zh-Hans": "查找…",
+  "zh-Hant": "尋找…"
+ },
+ "Hide Nivlet": {
+  "ja": "Nivlet を非表示",
+  "zh-Hans": "隐藏 Nivlet",
+  "zh-Hant": "隱藏 Nivlet"
+ },
+ "Hide Others": {
+  "ja": "ほかを非表示",
+  "zh-Hans": "隐藏其他",
+  "zh-Hant": "隱藏其他"
+ },
+ "Jump to Selection": {
+  "ja": "選択部分へジャンプ",
+  "zh-Hans": "跳到所选内容",
+  "zh-Hant": "跳到所選範圍"
+ },
+ "Make Lower Case": {
+  "ja": "小文字にする",
+  "zh-Hans": "变为小写",
+  "zh-Hant": "轉為小寫"
+ },
+ "Make Upper Case": {
+  "ja": "大文字にする",
+  "zh-Hans": "变为大写",
+  "zh-Hant": "轉為大寫"
+ },
+ "Minimize": {
+  "ja": "しまう",
+  "zh-Hans": "最小化",
+  "zh-Hant": "縮到最小"
+ },
+ "Paste": {
+  "ja": "ペースト",
+  "zh-Hans": "粘贴",
+  "zh-Hant": "貼上"
+ },
+ "Paste and Match Style": {
+  "ja": "ペーストしてスタイルを合わせる",
+  "zh-Hans": "粘贴并匹配样式",
+  "zh-Hant": "貼上並符合樣式"
+ },
+ "Quit Nivlet": {
+  "ja": "Nivlet を終了",
+  "zh-Hans": "退出 Nivlet",
+  "zh-Hant": "結束 Nivlet"
+ },
+ "Redo": {
+  "ja": "やり直す",
+  "zh-Hans": "重做",
+  "zh-Hant": "重做"
+ },
+ "Select All": {
+  "ja": "すべてを選択",
+  "zh-Hans": "全选",
+  "zh-Hant": "全選"
+ },
+ "Services": {
+  "ja": "サービス",
+  "zh-Hans": "服务",
+  "zh-Hant": "服務"
+ },
+ "Settings…": {
+  "ja": "設定…",
+  "zh-Hans": "设置…",
+  "zh-Hant": "設定…"
+ },
+ "Show All": {
+  "ja": "すべてを表示",
+  "zh-Hans": "全部显示",
+  "zh-Hant": "全部顯示"
+ },
+ "Show Spelling and Grammar": {
+  "ja": "スペルと文法を表示",
+  "zh-Hans": "显示拼写和语法",
+  "zh-Hant": "顯示拼字和文法"
+ },
+ "Show Substitutions": {
+  "ja": "自動置換を表示",
+  "zh-Hans": "显示替换",
+  "zh-Hant": "顯示替代項目"
+ },
+ "Smart Copy/Paste": {
+  "ja": "スマートコピー／ペースト",
+  "zh-Hans": "智能拷贝/粘贴",
+  "zh-Hant": "智慧型拷貝/貼上"
+ },
+ "Smart Dashes": {
+  "ja": "スマートダッシュ",
+  "zh-Hans": "智能破折号",
+  "zh-Hant": "智慧型破折號"
+ },
+ "Smart Links": {
+  "ja": "スマートリンク",
+  "zh-Hans": "智能链接",
+  "zh-Hant": "智慧型連結"
+ },
+ "Smart Quotes": {
+  "ja": "スマート引用符",
+  "zh-Hans": "智能引号",
+  "zh-Hant": "智慧型引號"
+ },
+ "Speech": {
+  "ja": "スピーチ",
+  "zh-Hans": "语音",
+  "zh-Hant": "語音"
+ },
+ "Spelling": {
+  "ja": "スペル",
+  "zh-Hans": "拼写",
+  "zh-Hant": "拼字"
+ },
+ "Spelling and Grammar": {
+  "ja": "スペルと文法",
+  "zh-Hans": "拼写和语法",
+  "zh-Hant": "拼字和文法"
+ },
+ "Start Speaking": {
+  "ja": "読み上げを開始",
+  "zh-Hans": "开始朗读",
+  "zh-Hant": "開始朗讀"
+ },
+ "Stop Speaking": {
+  "ja": "読み上げを停止",
+  "zh-Hans": "停止朗读",
+  "zh-Hant": "停止朗讀"
+ },
+ "Substitutions": {
+  "ja": "自動置換",
+  "zh-Hans": "替换",
+  "zh-Hant": "替代"
+ },
+ "Text Replacement": {
+  "ja": "テキスト置換",
+  "zh-Hans": "文本替换",
+  "zh-Hant": "替代文字"
+ },
+ "Transformations": {
+  "ja": "変換",
+  "zh-Hans": "转换",
+  "zh-Hant": "轉換"
+ },
+ "Undo": {
+  "ja": "取り消す",
+  "zh-Hans": "撤销",
+  "zh-Hant": "還原"
+ },
+ "Use Selection for Find": {
+  "ja": "選択部分を検索に使用",
+  "zh-Hans": "使用所选内容查找",
+  "zh-Hant": "使用所選範圍來尋找"
+ },
+ "Window": {
+  "ja": "ウインドウ",
+  "zh-Hans": "窗口",
+  "zh-Hant": "視窗"
+ },
+ "Zoom": {
+  "ja": "拡大／縮小",
+  "zh-Hans": "缩放",
+  "zh-Hant": "縮放"
+ }
+}
