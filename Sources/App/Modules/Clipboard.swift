@@ -381,6 +381,14 @@ final class Clipboard: NSObject, NSMenuDelegate {
         return i18n.t("历史和系统剪贴板已清空")
     }
 
+    func image(_ id: Int) -> NSImage? {
+        history.entry(id).flatMap { $0.kind == .image ? image(of: $0) : nil }
+    }
+
+    func prepareAll() -> [() -> Void] {
+        history.entries.map { entry in { [weak self] in self?.prepare(entry) } }
+    }
+
     func preview(_ id: Int) throws -> Value {
         prune()
         guard let entry = history.entry(id), entry.kind == .image else { throw i18n.failure("图片已过期或被清除") }

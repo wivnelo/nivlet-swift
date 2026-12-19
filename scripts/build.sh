@@ -6,7 +6,7 @@ version=$(cat "$root/VERSION")
 build_number=${NIVLET_BUILD_NUMBER:-1}
 case "$configuration" in
     Release) bundle_id=dev.local.DesktopToolkit; set -- -Osize ;;
-    Debug) bundle_id=dev.local.DesktopToolkit.dev; set -- -Onone ;;
+    Debug) bundle_id=dev.local.DesktopToolkit.dev; set -- -Onone -D DEBUG ;;
     *) echo "Usage: build.sh [Debug|Release]" >&2; exit 1 ;;
 esac
 app="$root/build/$configuration/Nivlet.app"
@@ -24,7 +24,7 @@ sed -e "s/__BUNDLE_ID__/$bundle_id/" -e "s/__VERSION__/$version/" -e "s/__BUILD_
     "$root/Resources/Info.plist" > "$contents/Info.plist"
 cp "$root/Resources/settings.html" "$contents/Resources/"
 cp -R "$root/Resources/localizations" "$root/Resources/assets" "$contents/Resources/"
-cp "$root/LICENSE" "$contents/Resources/"
+cp "$root/LICENSE" "$root/Resources/THIRD-PARTY-NOTICES.md" "$contents/Resources/"
 
 iconset="$root/build/AppIcon.iconset"
 rm -rf "$iconset" && mkdir -p "$iconset"
@@ -40,6 +40,8 @@ sips -z 160 160 "$root/Resources/assets/nivlet-icon.png" --out "$contents/Resour
 if [ "$configuration" = Release ]; then
     sh "$root/scripts/fetch-sparkle.sh"
     ditto "$root/vendor/sparkle-2.10.0/Sparkle.framework" "$contents/Frameworks/Sparkle.framework"
+    printf '\n## Sparkle 2.10.0\n\n' >> "$contents/Resources/THIRD-PARTY-NOTICES.md"
+    cat "$root/vendor/sparkle-2.10.0/LICENSE" >> "$contents/Resources/THIRD-PARTY-NOTICES.md"
     strip -rSTx "$contents/MacOS/Nivlet"
     codesign --force --sign - --entitlements "$root/Resources/Nivlet.entitlements" "$app"
 else

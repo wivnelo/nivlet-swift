@@ -17,6 +17,11 @@ final class SettingsWindow: NSObject, NSWindowDelegate, WKScriptMessageHandler {
                           styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
         super.init()
         configuration.userContentController.add(self, name: "toolkit")
+        #if DEBUG
+        configuration.userContentController.addUserScript(WKUserScript(
+            source: "window.__errors=[];window.addEventListener('error',e=>window.__errors.push(String(e.message)));",
+            injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        #endif
         window.title = title
         window.isReleasedWhenClosed = false
         window.contentView = webView
@@ -44,8 +49,8 @@ final class SettingsWindow: NSObject, NSWindowDelegate, WKScriptMessageHandler {
         webView.evaluateJavaScript("\(function)(\(list))")
     }
 
-    func run(_ script: String) {
-        webView.evaluateJavaScript(script)
+    func run(_ script: String, completion: ((Any?) -> Void)? = nil) {
+        webView.evaluateJavaScript(script) { result, error in completion?(result ?? error.map { "\($0)" }) }
     }
 
     func windowShouldClose(_ sender: NSWindow) -> Bool {
