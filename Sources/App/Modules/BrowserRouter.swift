@@ -55,11 +55,25 @@ final class BrowserRouter: NSObject {
         guard let browserURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: decision.browser),
               !isFile || Self.isInstalledApp(decision.browser) else { throw i18n.failure("目标浏览器未安装，请调整规则") }
         guard let target = URL(string: decision.url) else { throw i18n.failure("无法打开目标浏览器") }
+        #if DEBUG
+        if Self.record(target) { return "" }
+        #endif
         NSWorkspace.shared.open([target], withApplicationAt: browserURL, configuration: NSWorkspace.OpenConfiguration()) { _, error in
             if error != nil { DispatchQueue.main.async { Alert.show(i18n.t("无法打开目标浏览器")) } }
         }
         return i18n.t("链接已交给指定浏览器")
     }
+
+    #if DEBUG
+    private static func record(_ url: URL) -> Bool {
+        let arguments = CommandLine.arguments
+        guard let index = arguments.firstIndex(of: "--record-links"), arguments.count > index + 1,
+              let log = FileHandle(forWritingAtPath: arguments[index + 1]) else { return false }
+        log.seekToEndOfFile()
+        log.write(Data((url.absoluteString + "\n").utf8))
+        return true
+    }
+    #endif
 
     func validate(_ value: Value) throws -> BrowserConfig {
         do { return try BrowserConfig.parse(value) } catch { throw UserMessage(i18n.message(error)) }

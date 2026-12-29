@@ -28,6 +28,9 @@ jobs:
       - name: Settings UI tests in WKWebView
         run: sh scripts/test-settings-ui.sh
 
+      - name: App runtime tests
+        run: python3 Tests/app/app_runtime.py build/Debug/Nivlet.app
+
       - name: Release build
         run: sh scripts/build.sh Release
 
