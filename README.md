@@ -23,6 +23,8 @@ python3 scripts/update-feed.py build/dist/Nivlet-<version>-build<build>-arm64.zi
     --download-url <zip url> --release-url <release page> --output appcast.xml
 ```
 
+Building needs Xcode 26 or later: translation uses the macOS 26 SDK. The app still runs on macOS 13+.
+
 No Xcode project: `swiftc` compiles `Sources/Core` (Foundation only, covered by `Tests`) and `Sources/App` (AppKit, Carbon, WebKit) into the app, and `Sources/Capture` into `Contents/Helpers/capture-helper`.
 The helper keeps its own executable, as in Nivlet 2.1.3: a second process started from the app's own executable would register as a second copy of the app, and quit requests, updates and logout could reach it instead of the app.
 Debug builds use their own Bundle ID, so they never read or write the settings of an installed Nivlet.
