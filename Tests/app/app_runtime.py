@@ -1,0 +1,76 @@
+"""Runs the Debug app for behaviour the Core tests cannot reach. Links are recorded, never opened; saved settings are not changed."""
+import json
+import plistlib
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+from urllib.parse import unquote, urlparse
+
+app = Path(sys.argv[1]).resolve()
+FIELDS = ['network', 'cpu', 'memory', 'disk', 'ipv4', 'ipv6', 'date', 'lunar']
+
+
+def recorded(log, count):
+    deadline = time.time() + 20
+    while time.time() < deadline:
+        lines = log.read_text().splitlines()
+        if len(lines) >= count:
+            break
+        time.sleep(0.2)
+    time.sleep(0.5)
+    return log.read_text().splitlines()
+
+
+def cold_launch(work, target, then=()):
+    """Opens target with the app not running, then the other targets while it runs."""
+    log = work / 'links.log'
+    log.write_text('')
+    try:
+        subprocess.run(['open', '-n', '-g', '-a', str(app), target, '--args', '--record-links', str(log)], check=True)
+        recorded(log, 1)
+        for link in then:
+            subprocess.run(['open', '-g', '-a', str(app), link], check=True)
+        return recorded(log, 1 + len(then))
+    finally:
+        subprocess.run(['pkill', '-f', '--', f'--record-links {log}'])
+        time.sleep(1)
+
+
+def check_links(work):
+    links = ['https://example.com/cold?a=1&b=2#part', 'https://example.com/warm']
+    opened = cold_launch(work, links[0], links[1:])
+    assert opened == links, f'link that launches the app, then one while it runs: {opened}'
+    page = 'https://example.com/docs/page.html'
+    opened = cold_launch(work, page)
+    assert opened == [page], f'web link ending in .html: {opened}'
+    file = work / '预览 page.html'
+    file.write_text('<p>preview</p>')
+    urls = cold_launch(work, str(file))
+    assert len(urls) == 1 and urls[0].startswith('file://'), urls
+    assert Path(unquote(urlparse(urls[0]).path)).resolve() == file.resolve(), urls
+
+
+def check_network_speed():
+    hidden = plistlib.dumps({field: field != 'network' for field in FIELDS}).decode()
+    refresh = "send({action:'refreshSystemValues'})"
+    report = "window.__replies.push({action:'network',message:document.getElementById('system-value-network').textContent})"
+    result = subprocess.run([str(app / 'Contents/MacOS/Nivlet'), '-desktoptoolkit.system.v1', hidden, '--settings-smoke',
+                             "showSection('systemSection')", refresh, '0', refresh, '0', report], capture_output=True, text=True, timeout=60)
+    replies = json.loads(result.stdout.strip().splitlines()[-1])['replies']
+    speed = [reply['message'] for reply in replies if reply['action'] == 'network']
+    assert len(speed) == 1 and speed[0].count('B/s') == 2, f'network speed with the menu bar reading off: {speed}'
+
+
+failures = 0
+with tempfile.TemporaryDirectory() as directory:
+    for name, check in [('links reach the browser, including the one that launches the app', lambda: check_links(Path(directory))),
+                        ('settings page shows network speed while the menu bar reading is off', check_network_speed)]:
+        try:
+            check()
+            print('PASS', name)
+        except AssertionError as error:
+            failures += 1
+            print('FAIL', name, error)
+sys.exit(1 if failures else 0)
