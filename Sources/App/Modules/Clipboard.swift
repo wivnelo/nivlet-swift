@@ -167,7 +167,7 @@ final class Clipboard: NSObject, NSMenuDelegate {
         sized.height = image.size.height
         history.update(sized)
         if entry.path != nil { pendingWrite = true }
-        return (image.size.width, image.size.height)
+        return (Double(image.size.width), Double(image.size.height))
     }
 
     private func persist() throws {
