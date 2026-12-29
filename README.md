@@ -10,6 +10,7 @@ Ported from `wivnelo/Nivlet` at `6fd4c8f` (2.1.3 / Build 70). Upgrades from 2.1.
 sh scripts/test-all.sh            # everything below
 sh scripts/test.sh                # Core logic tests
 sh scripts/test-settings-ui.sh    # settings page regression groups, run in WKWebView by the Debug app
+python3 Tests/app/app_runtime.py build/Debug/Nivlet.app    # links and system info in the running Debug app
 sh scripts/build.sh Debug         # build/Debug/Nivlet.app, Bundle ID dev.local.DesktopToolkit.dev
 sh scripts/build.sh Release       # build/Release/Nivlet.app, Bundle ID dev.local.DesktopToolkit, with Sparkle
 ```

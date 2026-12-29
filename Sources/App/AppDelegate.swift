@@ -5,6 +5,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var settings = SettingsBridge(app: app)
     private var exitApproved = false
 
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        app.browser.listen()
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         if case .running(let pid) = SingleInstance.claim(directory: Nivlet.supportDirectory) {
             pid.flatMap(NSRunningApplication.init(processIdentifier:))?.activate()

@@ -5,6 +5,8 @@ final class BrowserRouter: NSObject {
     private(set) var config: BrowserConfig
     private let store: Store
     private var clearing: Timer?
+    private var started = false
+    private var waiting: [(url: String, source: String?)] = []
     private static let safariHistoryMenus = [
         ["历史记录", "清除历史记录…"], ["历史记录", "清除历史记录..."], ["History", "Clear History…"], ["History", "Clear History..."],
         ["瀏覽記錄", "清除瀏覽記錄…"], ["瀏覽記錄", "清除瀏覽記錄..."], ["瀏覽記錄", "清除瀏覽記錄"],
@@ -17,9 +19,18 @@ final class BrowserRouter: NSObject {
         super.init()
     }
 
-    func start() {
+    /// macOS delivers the link that launches the app before applicationDidFinishLaunching, so this runs in
+    /// applicationWillFinishLaunching and links wait for start().
+    func listen() {
         NSAppleEventManager.shared().setEventHandler(self, andSelector: #selector(handleURLEvent(_:reply:)),
                                                      forEventClass: AEEventClass(kInternetEventClass), andEventID: AEEventID(kAEGetURL))
+    }
+
+    func start() {
+        started = true
+        let links = waiting
+        waiting = []
+        for link in links { route(link.url, source: link.source) }
     }
 
     @objc private func handleURLEvent(_ event: NSAppleEventDescriptor, reply: NSAppleEventDescriptor) {
@@ -30,12 +41,13 @@ final class BrowserRouter: NSObject {
     }
 
     func openFiles(_ urls: [URL]) {
-        for url in urls where ["html", "htm"].contains(url.pathExtension.lowercased()) {
+        for url in urls where url.isFileURL && ["html", "htm"].contains(url.pathExtension.lowercased()) {
             route(URL(fileURLWithPath: url.path, isDirectory: false).absoluteString, source: nil)
         }
     }
 
     private func route(_ url: String, source: String?) {
+        guard started else { return waiting.append((url, source)) }
         do { _ = try open(url, source: source) } catch { Alert.show(i18n.message(error)) }
     }
 

@@ -40,9 +40,11 @@ def cold_launch(work, target, then=()):
 
 def check_links(work):
     links = ['https://example.com/cold?a=1&b=2#part', 'https://example.com/warm']
-    assert cold_launch(work, links[0], links[1:]) == links, 'link that launches the app, then one while it runs'
+    opened = cold_launch(work, links[0], links[1:])
+    assert opened == links, f'link that launches the app, then one while it runs: {opened}'
     page = 'https://example.com/docs/page.html'
-    assert cold_launch(work, page) == [page], 'web link ending in .html'
+    opened = cold_launch(work, page)
+    assert opened == [page], f'web link ending in .html: {opened}'
     file = work / '预览 page.html'
     file.write_text('<p>preview</p>')
     urls = cold_launch(work, str(file))

@@ -177,6 +177,8 @@ final class SystemMonitor: NSObject, NSMenuDelegate {
     }
 
     func snapshot() -> Value {
+        // The timer slows to 60 s while the menu bar hides network speed, too slow for the settings page.
+        if config.shown["network"] != true { scan() }
         var values: [String: String] = [:]
         for item in readings() {
             guard let (field, value) = Self.split(item.title) else { continue }
