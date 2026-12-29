@@ -4,6 +4,72 @@ Native Swift/AppKit rewrite of [Nivlet for Mac](https://github.com/wivnelo/Nivle
 
 Ported from `wivnelo/Nivlet` at `6fd4c8f` (2.1.3 / Build 70). Upgrades from 2.1.3 keep the same Bundle ID, settings keys, clipboard history folder, Sparkle feed and key.
 
+## Install with an AI agent
+
+3.0.0 has no signed release yet, so installing it means building from source. A coding agent that can run shell commands on your Mac, such as Claude Code or Codex, can do that for you. You need an Apple Silicon Mac with Xcode 26 or later (the full app, not only the Command Line Tools).
+
+Paste this into the agent:
+
+```text
+Install Nivlet on this Mac from https://github.com/wivnelo/nivlet-swift.
+Follow "Steps for the agent" in its README exactly, and stop and tell me if a step fails.
+```
+
+The build **replaces an installed Nivlet** and uses its settings and clipboard history. For the notarized 2.1.3 release, download it from [Nivlet for Mac](https://github.com/wivnelo/Nivlet/releases/latest) instead.
+
+### Steps for the agent
+
+1. Check the Mac. Continue only if this prints `arm64` and Xcode 26 or later:
+
+   ```sh
+   uname -m
+   xcodebuild -version
+   ```
+
+   If `xcodebuild` reports the Command Line Tools but Xcode is installed, run `export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` in the shell used for the build. Leave installing Xcode or accepting its license to the user.
+
+2. Get the source and build it. The build downloads Sparkle 2.10.0 from GitHub, checks its SHA-256, signs the app locally (ad hoc) and verifies the signature:
+
+   ```sh
+   git clone https://github.com/wivnelo/nivlet-swift.git
+   cd nivlet-swift
+   sh scripts/test.sh
+   sh scripts/build.sh Release
+   ```
+
+   The app is `build/Release/Nivlet.app`. Do not install the Debug build.
+
+3. If `/Applications/Nivlet.app` exists, **ask the user before replacing it**. Once they agree, ask them to save any open settings and quit Nivlet from its menu, then back up the app, preferences and data:
+
+   ```sh
+   backup="$HOME/Nivlet-backup-$(date +%Y%m%d-%H%M%S)"
+   mkdir -m 700 "$backup"
+   ditto -c -k --keepParent /Applications/Nivlet.app "$backup/Nivlet.app.zip"
+   defaults export dev.local.DesktopToolkit "$backup/preferences.plist"
+   data="$HOME/Library/Application Support/dev.local.DesktopToolkit"
+   if [ -d "$data" ]; then ditto "$data" "$backup/data"; fi
+   ```
+
+   The backup can contain clipboard history in plain text: do not read or upload it. Continue only if every command succeeded.
+
+4. Install and open the app:
+
+   ```sh
+   rm -rf /Applications/Nivlet.app
+   ditto build/Release/Nivlet.app /Applications/Nivlet.app
+   codesign --verify --deep --strict /Applications/Nivlet.app
+   open /Applications/Nivlet.app
+   ```
+
+5. Tell the user where the backup is and what is left for them to do. Do not change these settings for them:
+   - Click the **N** in the menu bar, choose **Settings…**, turn on the tools they want and save.
+   - Allow Nivlet under System Settings → Privacy & Security: **Accessibility** for window actions, Option-paste and selection translation, **Screen Recording** for screenshots. If an old Nivlet entry is on but has no effect, remove it and add `/Applications/Nivlet.app` again.
+   - For browser routing, set Nivlet as the default browser.
+
+Never disable Gatekeeper or SIP, and do not use `sudo`.
+
+To update a source build, run `git pull` and repeat steps 2–5; macOS may ask for the permissions again, because the local signature changes with each build. Do not use **Check for Updates**: a source build has build number 1, so the update feed treats 2.1.3 (build 70) as newer. To go back, quit Nivlet and install [2.1.3](https://github.com/wivnelo/Nivlet/releases/tag/v2.1.3).
+
 ## Build and test
 
 ```sh
