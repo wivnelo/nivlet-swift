@@ -15,7 +15,8 @@ if let index = CommandLine.arguments.firstIndex(of: "--clipboard-menu-test"), Co
 #endif
 
 let application = NSApplication.shared
+application.setActivationPolicy(.accessory)
+PreferencesReset.offerIfKeysHeld()
 let delegate = AppDelegate()
 application.delegate = delegate
-application.setActivationPolicy(.accessory)
 application.run()

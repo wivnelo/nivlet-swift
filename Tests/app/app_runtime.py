@@ -84,12 +84,18 @@ def check_clipboard_menu(work):
     assert result.stdout.strip() == 'images 3 hidden 0', f'text icon, image thumbnail and image preview: {result.stdout} {result.stderr}'
 
 
+def check_main_menu():
+    result = subprocess.run([str(app / 'Contents/MacOS/Nivlet'), '--main-menu-test', '-AppleLanguages', '(en)'], capture_output=True, text=True, timeout=60)
+    assert result.stdout.splitlines() == ['Nivlet|File|Edit|Window|Help', 'Reload Config|Open Config||Console...||Page Setup…|Print…'], result.stdout
+
+
 failures = 0
 with tempfile.TemporaryDirectory() as directory:
     for name, check in [('links reach the browser, including the one that launches the app', lambda: check_links(Path(directory))),
                         ('a page handed off from another device reaches the browser', lambda: check_handoff(Path(directory))),
                         ('settings page shows network speed while the menu bar reading is off', check_network_speed),
-                        ('clipboard menu shows its icon, thumbnail and image preview', lambda: check_clipboard_menu(Path(directory)))]:
+                        ('clipboard menu shows its icon, thumbnail and image preview', lambda: check_clipboard_menu(Path(directory))),
+                        ('main menu has the File and Help menus', check_main_menu)]:
         try:
             check()
             print('PASS', name)

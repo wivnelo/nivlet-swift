@@ -39,6 +39,11 @@
   "zh-Hans": "关闭",
   "zh-Hant": "關閉"
  },
+ "Console...": {
+  "ja": "コンソール…",
+  "zh-Hans": "控制台…",
+  "zh-Hant": "主控台…"
+ },
  "Copy": {
   "ja": "コピー",
   "zh-Hans": "拷贝",
@@ -69,6 +74,11 @@
   "zh-Hans": "编辑",
   "zh-Hant": "編輯"
  },
+ "File": {
+  "ja": "ファイル",
+  "zh-Hans": "文件",
+  "zh-Hant": "檔案"
+ },
  "Find": {
   "ja": "検索",
   "zh-Hans": "查找",
@@ -93,6 +103,11 @@
   "ja": "検索…",
   "zh-Hans": "查找…",
   "zh-Hant": "尋找…"
+ },
+ "Help": {
+  "ja": "ヘルプ",
+  "zh-Hans": "帮助",
+  "zh-Hant": "輔助說明"
  },
  "Hide Nivlet": {
   "ja": "Nivlet を非表示",
@@ -124,6 +139,21 @@
   "zh-Hans": "最小化",
   "zh-Hant": "縮到最小"
  },
+ "Nivlet Help": {
+  "ja": "Nivlet ヘルプ",
+  "zh-Hans": "Nivlet 帮助",
+  "zh-Hant": "Nivlet 輔助說明"
+ },
+ "Open Config": {
+  "ja": "設定ファイルを開く",
+  "zh-Hans": "打开配置文件",
+  "zh-Hant": "打開設定檔"
+ },
+ "Page Setup…": {
+  "ja": "ページ設定…",
+  "zh-Hans": "页面设置…",
+  "zh-Hant": "頁面設定…"
+ },
  "Paste": {
   "ja": "ペースト",
   "zh-Hans": "粘贴",
@@ -134,6 +164,11 @@
   "zh-Hans": "粘贴并匹配样式",
   "zh-Hant": "貼上並符合樣式"
  },
+ "Print…": {
+  "ja": "プリント…",
+  "zh-Hans": "打印…",
+  "zh-Hant": "列印…"
+ },
  "Quit Nivlet": {
   "ja": "Nivlet を終了",
   "zh-Hans": "退出 Nivlet",
@@ -143,6 +178,11 @@
   "ja": "やり直す",
   "zh-Hans": "重做",
   "zh-Hant": "重做"
+ },
+ "Reload Config": {
+  "ja": "設定ファイルを再読み込み",
+  "zh-Hans": "重新载入配置",
+  "zh-Hant": "重新載入設定檔"
  },
  "Select All": {
   "ja": "すべてを選択",
