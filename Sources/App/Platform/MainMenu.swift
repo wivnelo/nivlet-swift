@@ -60,7 +60,7 @@ struct MainMenu {
         menu.addItem(item("Console...", actions.openConsole, key: "r"))
         menu.addItem(.separator())
         menu.addItem(item("Page Setup…", #selector(NSApplication.runPageLayout(_:)), key: "P"))
-        menu.addItem(item("Print…", Selector(("print:")), key: "p"))
+        menu.addItem(item("Print…", #selector(NSWindow.printWindow(_:)), key: "p"))
         return menu
     }
 
