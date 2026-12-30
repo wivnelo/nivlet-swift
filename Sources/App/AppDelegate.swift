@@ -7,6 +7,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         app.browser.listen()
+        #if DEBUG
+        if let index = CommandLine.arguments.firstIndex(of: "--handoff-link"), CommandLine.arguments.count > index + 1 {
+            let activity = NSUserActivity(activityType: NSUserActivityTypeBrowsingWeb)
+            activity.webpageURL = URL(string: CommandLine.arguments[index + 1])
+            _ = self.application(NSApp, continue: activity) { _ in }
+        }
+        #endif
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -32,6 +39,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func application(_ application: NSApplication, open urls: [URL]) {
         app.browser.openFiles(urls)
+    }
+
+    func application(_ application: NSApplication, continue userActivity: NSUserActivity,
+                     restorationHandler: @escaping ([NSUserActivityRestoring]) -> Void) -> Bool {
+        guard userActivity.activityType == NSUserActivityTypeBrowsingWeb, let url = userActivity.webpageURL else { return false }
+        app.browser.openWebpage(url)
+        return true
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
