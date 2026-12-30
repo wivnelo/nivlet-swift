@@ -42,12 +42,13 @@ Run each block in order and continue only if it succeeds. Never disable Gatekeep
    sw_vers -productVersion
    ```
 
-2. Download the latest release and check its SHA-256:
+2. Download the latest release, as listed in Nivlet's update feed, and check its SHA-256:
 
    ```sh
    rm -rf /tmp/nivlet-install && mkdir /tmp/nivlet-install && cd /tmp/nivlet-install &&
-   curl -fsSL https://api.github.com/repos/wivnelo/Nivlet/releases/latest -o release.json &&
-   grep -Eo 'https://github.com/wivnelo/Nivlet/releases/download/[^"/]+/[^"/]+-arm64\.(zip|sha256)' release.json | sort -u | xargs -n 1 curl -fsSLO &&
+   curl -fsSLO https://wivnelo.github.io/Nivlet/appcast.xml &&
+   zip=$(sed -n 's/.*<enclosure[^>]* url="\([^"]*-arm64\.zip\)".*/\1/p' appcast.xml | head -n 1) &&
+   curl -fsSLO "$zip" && curl -fsSLO "${zip%.zip}.sha256" &&
    grep '\.zip$' Nivlet-*.sha256 | shasum -a 256 -c - &&
    ditto -x -k Nivlet-*.zip .
    ```
