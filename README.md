@@ -6,7 +6,7 @@ Ported from `wivnelo/Nivlet` at `6fd4c8f` (2.1.3 / Build 70). Upgrades from 2.1.
 
 ## Install with an AI agent
 
-3.0.0 has no signed release yet, so installing it means building from source. A coding agent that can run shell commands on your Mac, such as Claude Code or Codex, can do that for you. You need an Apple Silicon Mac with Xcode 26 or later (the full app, not only the Command Line Tools).
+The signed and notarized 3.0.0 release is on [Nivlet for Mac](https://github.com/wivnelo/Nivlet/releases/latest). To install from source instead, a coding agent that can run shell commands on your Mac, such as Claude Code or Codex, can build it for you. You need an Apple Silicon Mac with Xcode 26 or later (the full app, not only the Command Line Tools).
 
 Paste this into the agent:
 
@@ -15,7 +15,7 @@ Install Nivlet on this Mac from https://github.com/wivnelo/nivlet-swift.
 Follow "Steps for the agent" in its README exactly, and stop and tell me if a step fails.
 ```
 
-The build **replaces an installed Nivlet** and uses its settings and clipboard history. For the notarized 2.1.3 release, download it from [Nivlet for Mac](https://github.com/wivnelo/Nivlet/releases/latest) instead.
+The build **replaces an installed Nivlet** and uses its settings and clipboard history.
 
 ### Steps for the agent
 
@@ -68,7 +68,7 @@ The build **replaces an installed Nivlet** and uses its settings and clipboard h
 
 Never disable Gatekeeper or SIP, and do not use `sudo`.
 
-To update a source build, run `git pull` and repeat steps 2–5; macOS may ask for the permissions again, because the local signature changes with each build. Do not use **Check for Updates**: a source build has build number 1, so the update feed treats 2.1.3 (build 70) as newer. To go back, quit Nivlet and install [2.1.3](https://github.com/wivnelo/Nivlet/releases/tag/v2.1.3).
+To update a source build, run `git pull` and repeat steps 2–5; macOS may ask for the permissions again, because the local signature changes with each build. Do not use **Check for Updates**: a source build has build number 1, so the update feed offers the signed release (build 75 or later) and installing it replaces your build. To go back to a release, quit Nivlet and install it from [Nivlet for Mac](https://github.com/wivnelo/Nivlet/releases/latest).
 
 ## Build and test
 
@@ -114,7 +114,8 @@ Debug builds use their own Bundle ID, so they never read or write the settings o
 - [x] Modules: windows, launcher, input method, clipboard, browser routing, system info, keep awake and sleep, capture and translate, import/export and batch save, updates
 - [x] Tests: Lua logic ported to Swift suites; settings page JS tests and UI groups; OCR recognition
 - [x] Packaging: Developer ID signing, notarization, ULFO DMG, signed update feed
-- [x] Sparkle upgrade 2.1.3 → 3.0.0 on an M1 Pro with a local feed: settings, clipboard history and permissions kept
+- [x] 3.0.0 (Build 75) released from `359cbef`
+- [x] Sparkle upgrade 2.1.3 → 3.0.0 (Build 71) on an M1 Pro with a local feed: settings, clipboard history and permissions kept
 
 The main menu has the same menus as 2.1.3. Three File and Help commands act on what replaced the Lua runtime: Reload Config reopens Nivlet, Open Config shows its preferences file in Finder, and Console opens the macOS Console. Nivlet Help opens the website.
 
