@@ -26,7 +26,9 @@ enum Alert {
         label.alignment = .center
         label.maximumNumberOfLines = 0
         label.preferredMaxLayoutWidth = screen.visibleFrame.width * 0.6
-        let textSize = label.fittingSize
+        let labelSize = label.fittingSize
+        var textSize = (message as NSString).size(withAttributes: [.font: label.font!])
+        if textSize.width > label.preferredMaxLayoutWidth { textSize = labelSize }
         let size = NSSize(width: textSize.width.rounded(.up) + style.padding * 2 + strokeWidth, height: textSize.height + style.padding * 2 + strokeWidth)
         let previous = visible.last { $0.screen == screen }
         var top = previous.map { $0.frame.minY - spacing } ?? screen.frame.maxY - (screen.frame.height * (1 - 1 / 1.55) + 55)
@@ -45,7 +47,7 @@ enum Alert {
         background.layer?.cornerRadius = style.radius
         background.layer?.borderColor = NSColor.white.cgColor
         background.layer?.borderWidth = strokeWidth / 2
-        label.frame = NSRect(x: (size.width - textSize.width) / 2, y: (size.height - textSize.height) / 2, width: textSize.width, height: textSize.height)
+        label.frame = NSRect(x: (size.width - labelSize.width) / 2, y: (size.height - labelSize.height) / 2, width: labelSize.width, height: labelSize.height)
         background.addSubview(label)
         panel.contentView = background
         panel.alphaValue = 0
