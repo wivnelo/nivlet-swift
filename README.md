@@ -47,7 +47,7 @@ Run each block in order and continue only if it succeeds. Never disable Gatekeep
    ```sh
    rm -rf /tmp/nivlet-install && mkdir /tmp/nivlet-install && cd /tmp/nivlet-install &&
    curl -fsSL https://api.github.com/repos/wivnelo/Nivlet/releases/latest -o release.json &&
-   grep -Eo 'https://[^"]+-arm64\.(zip|sha256)' release.json | sort -u | xargs -n 1 curl -fsSLO &&
+   grep -Eo 'https://github.com/wivnelo/Nivlet/releases/download/[^"/]+/[^"/]+-arm64\.(zip|sha256)' release.json | sort -u | xargs -n 1 curl -fsSLO &&
    grep '\.zip$' Nivlet-*.sha256 | shasum -a 256 -c - &&
    ditto -x -k Nivlet-*.zip .
    ```
