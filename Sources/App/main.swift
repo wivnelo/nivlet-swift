@@ -9,6 +9,9 @@ if let index = CommandLine.arguments.firstIndex(of: "--settings-ui-tests"), Comm
     DispatchQueue.main.async { tests.run() }
     NSApplication.shared.run()
 }
+if let index = CommandLine.arguments.firstIndex(of: "--clipboard-menu-test"), CommandLine.arguments.count > index + 1 {
+    runClipboardMenuTest(directory: URL(fileURLWithPath: CommandLine.arguments[index + 1], isDirectory: true))
+}
 #endif
 
 let application = NSApplication.shared

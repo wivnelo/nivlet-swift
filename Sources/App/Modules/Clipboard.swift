@@ -533,17 +533,17 @@ final class Clipboard: NSObject, NSMenuDelegate {
         item.toolTip = entry.text ?? title
         if isImage {
             if media[entry.id]?.menuThumb == nil { media[entry.id, default: Media()].menuThumb = Self.menuThumbnail(thumb(of: entry), kind: .image) }
-            item.image = media[entry.id]?.menuThumb
+            item.showImage(media[entry.id]?.menuThumb)
             if let preview = preview(of: entry) {
                 let submenu = NSMenu()
                 let previewItem = action("", select)
-                previewItem.image = preview
+                previewItem.showImage(preview)
                 previewItem.toolTip = title
                 submenu.addItem(previewItem)
                 item.submenu = submenu
             }
         } else {
-            item.image = textIcon
+            item.showImage(textIcon)
         }
         return item
     }
@@ -566,4 +566,13 @@ final class ClosureMenuItem: NSMenuItem {
     required init(coder: NSCoder) { fatalError("init(coder:) is unavailable") }
 
     @objc private func run() { handler() }
+}
+
+extension NSMenuItem {
+    static let imageVisibilityKey = "preferredImageVisibility"
+
+    func showImage(_ image: NSImage?) {
+        self.image = image
+        if responds(to: Selector((Self.imageVisibilityKey))) { setValue(1, forKey: Self.imageVisibilityKey) }
+    }
 }

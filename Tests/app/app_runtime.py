@@ -63,10 +63,18 @@ def check_network_speed():
     assert len(speed) == 1 and speed[0].count('B/s') == 2, f'network speed with the menu bar reading off: {speed}'
 
 
+def check_clipboard_menu(work):
+    history = work / 'clipboard-history'
+    history.mkdir()
+    result = subprocess.run([str(app / 'Contents/MacOS/Nivlet'), '--clipboard-menu-test', str(history)], capture_output=True, text=True, timeout=60)
+    assert result.stdout.strip() == 'images 3 hidden 0', f'text icon, image thumbnail and image preview: {result.stdout} {result.stderr}'
+
+
 failures = 0
 with tempfile.TemporaryDirectory() as directory:
     for name, check in [('links reach the browser, including the one that launches the app', lambda: check_links(Path(directory))),
-                        ('settings page shows network speed while the menu bar reading is off', check_network_speed)]:
+                        ('settings page shows network speed while the menu bar reading is off', check_network_speed),
+                        ('clipboard menu shows its icon, thumbnail and image preview', lambda: check_clipboard_menu(Path(directory)))]:
         try:
             check()
             print('PASS', name)
