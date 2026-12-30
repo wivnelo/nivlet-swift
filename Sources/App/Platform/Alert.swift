@@ -20,7 +20,8 @@ enum Alert {
     @discardableResult
     static func show(_ message: String, style: Style = .standard, duration: TimeInterval = 2) -> NSPanel? {
         guard let screen = NSScreen.main ?? NSScreen.screens.first else { return nil }
-        let label = NSTextField(labelWithString: message)
+        let label = NSTextField(wrappingLabelWithString: message)
+        label.isSelectable = false
         label.font = .systemFont(ofSize: style.textSize)
         label.textColor = .white
         label.alignment = .center
