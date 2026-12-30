@@ -1,6 +1,5 @@
 import AppKit
 
-// Starts the real Sparkle through Updater, as "Check for Updates…" does. The feed is unreachable, so nothing can be offered.
 let application = NSApplication.shared
 application.setActivationPolicy(.accessory)
 DispatchQueue.main.async {

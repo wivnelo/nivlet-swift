@@ -10,7 +10,6 @@ import Foundation
 }
 
 @objc private protocol SparkleUpdater {
-    // Sparkle names this startUpdater:, not the startUpdaterAndReturnError: Swift would derive.
     @objc(startUpdater:) func startUpdater() throws
     var canCheckForUpdates: Bool { get }
 }

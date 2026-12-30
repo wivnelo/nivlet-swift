@@ -10,7 +10,6 @@ ditto "$root/vendor/sparkle-2.10.0/Sparkle.framework" "$contents/Frameworks/Spar
 sed -e "s/__BUNDLE_ID__/dev.local.DesktopToolkit.updater-test/" -e "s/__VERSION__/0.0.0/" -e "s/__BUILD__/1/" \
     -e "s|https://wivnelo.github.io/Nivlet/appcast.xml|https://127.0.0.1:9/appcast.xml|" \
     "$root/Resources/Info.plist" > "$contents/Info.plist"
-# Not a browser: keep the test app out of the default browser list.
 /usr/libexec/PlistBuddy -c "Delete :CFBundleURLTypes" -c "Delete :CFBundleDocumentTypes" "$contents/Info.plist"
 xcrun swiftc -Onone -swift-version 5 -warnings-as-errors -target arm64-apple-macos13.0 \
     -module-cache-path "$root/build/ModuleCache" \
