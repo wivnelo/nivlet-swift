@@ -46,6 +46,10 @@ final class BrowserRouter: NSObject {
         }
     }
 
+    func openWebpage(_ url: URL) {
+        route(url.absoluteString, source: nil)
+    }
+
     private func route(_ url: String, source: String?) {
         guard started else { return waiting.append((url, source)) }
         do { _ = try open(url, source: source) } catch { Alert.show(i18n.message(error)) }

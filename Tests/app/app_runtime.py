@@ -52,6 +52,20 @@ def check_links(work):
     assert Path(unquote(urlparse(urls[0]).path)).resolve() == file.resolve(), urls
 
 
+def check_handoff(work):
+    info = plistlib.loads((app / 'Contents/Info.plist').read_bytes())
+    assert info.get('NSUserActivityTypes') == ['NSUserActivityTypeBrowsingWeb'], info.get('NSUserActivityTypes')
+    log = work / 'handoff.log'
+    log.write_text('')
+    link = 'https://example.com/handoff?a=1'
+    process = subprocess.Popen([str(app / 'Contents/MacOS/Nivlet'), '--record-links', str(log), '--handoff-link', link])
+    try:
+        assert recorded(log, 1) == [link], f'Handoff page: {log.read_text()}'
+    finally:
+        process.terminate()
+        process.wait(10)
+
+
 def check_network_speed():
     hidden = plistlib.dumps({field: field != 'network' for field in FIELDS}).decode()
     refresh = "send({action:'refreshSystemValues'})"
@@ -63,10 +77,25 @@ def check_network_speed():
     assert len(speed) == 1 and speed[0].count('B/s') == 2, f'network speed with the menu bar reading off: {speed}'
 
 
+def check_clipboard_menu(work):
+    history = work / 'clipboard-history'
+    history.mkdir()
+    result = subprocess.run([str(app / 'Contents/MacOS/Nivlet'), '--clipboard-menu-test', str(history)], capture_output=True, text=True, timeout=60)
+    assert result.stdout.strip() == 'images 3 hidden 0', f'text icon, image thumbnail and image preview: {result.stdout} {result.stderr}'
+
+
+def check_main_menu():
+    result = subprocess.run([str(app / 'Contents/MacOS/Nivlet'), '--main-menu-test', '-AppleLanguages', '(en)'], capture_output=True, text=True, timeout=60)
+    assert result.stdout.splitlines() == ['Nivlet|File|Edit|Window|Help', 'Reload Config|Open Config||Console...||Page Setup…|Print…'], result.stdout
+
+
 failures = 0
 with tempfile.TemporaryDirectory() as directory:
     for name, check in [('links reach the browser, including the one that launches the app', lambda: check_links(Path(directory))),
-                        ('settings page shows network speed while the menu bar reading is off', check_network_speed)]:
+                        ('a page handed off from another device reaches the browser', lambda: check_handoff(Path(directory))),
+                        ('settings page shows network speed while the menu bar reading is off', check_network_speed),
+                        ('clipboard menu shows its icon, thumbnail and image preview', lambda: check_clipboard_menu(Path(directory))),
+                        ('main menu has the File and Help menus', check_main_menu)]:
         try:
             check()
             print('PASS', name)

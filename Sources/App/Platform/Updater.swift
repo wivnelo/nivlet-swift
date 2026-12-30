@@ -10,7 +10,7 @@ import Foundation
 }
 
 @objc private protocol SparkleUpdater {
-    func startUpdater() throws
+    @objc(startUpdater:) func startUpdater() throws
     var canCheckForUpdates: Bool { get }
 }
 

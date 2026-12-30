@@ -77,6 +77,7 @@ sh scripts/test-all.sh            # everything below
 sh scripts/test.sh                # Core logic tests
 sh scripts/test-settings-ui.sh    # settings page regression groups, run in WKWebView by the Debug app
 python3 Tests/app/app_runtime.py build/Debug/Nivlet.app    # links and system info in the running Debug app
+sh scripts/test-updater.sh        # Check for Updates against the bundled Sparkle, without a feed
 sh scripts/build.sh Debug         # build/Debug/Nivlet.app, Bundle ID dev.local.DesktopToolkit.dev
 sh scripts/build.sh Release       # build/Release/Nivlet.app, Bundle ID dev.local.DesktopToolkit, with Sparkle
 ```
@@ -115,7 +116,9 @@ Debug builds use their own Bundle ID, so they never read or write the settings o
 - [x] Packaging: Developer ID signing, notarization, ULFO DMG, signed update feed
 - [x] Sparkle upgrade 2.1.3 → 3.0.0 on an M1 Pro with a local feed: settings, clipboard history and permissions kept
 
-The main menu keeps the App, Edit and Window menus. Hammerspoon's File menu (Reload Config, Console) and Help menu are dropped, since nothing in Nivlet uses them.
+The main menu has the same menus as 2.1.3. Three File and Help commands act on what replaced the Lua runtime: Reload Config reopens Nivlet, Open Config shows its preferences file in Finder, and Console opens the macOS Console. Nivlet Help opens the website.
+
+Hold Command and Option while opening Nivlet to reset its settings.
 
 ## Reused instead of rewritten
 

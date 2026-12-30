@@ -31,6 +31,9 @@ jobs:
       - name: App runtime tests
         run: python3 Tests/app/app_runtime.py build/Debug/Nivlet.app
 
+      - name: Updater test with Sparkle
+        run: sh scripts/test-updater.sh
+
       - name: Release build
         run: sh scripts/build.sh Release
 

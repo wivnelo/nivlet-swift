@@ -4,27 +4,41 @@ struct MainMenu {
     private let titles: [String: [String: String]]
     private let language: String
 
+    struct Actions {
+        let openSettings: Selector
+        let checkForUpdates: Selector
+        let reload: Selector
+        let showConfiguration: Selector
+        let openConsole: Selector
+        let showHelp: Selector
+    }
+
     init(translationsURL: URL, language: String) {
         titles = (try? Data(contentsOf: translationsURL)).flatMap { try? JSONDecoder().decode([String: [String: String]].self, from: $0) } ?? [:]
         self.language = language
     }
 
-    func build(openSettings: Selector, checkForUpdates: Selector) -> NSMenu {
+    func build(_ actions: Actions) -> NSMenu {
         let main = NSMenu()
-        main.addItem(submenu(appMenu(openSettings: openSettings, checkForUpdates: checkForUpdates), title: "Nivlet"))
+        main.addItem(submenu(appMenu(actions), title: "Nivlet"))
+        main.addItem(submenu(fileMenu(actions), title: localized("File")))
         main.addItem(submenu(editMenu(), title: localized("Edit")))
         let window = windowMenu()
         main.addItem(submenu(window, title: localized("Window")))
         NSApp.windowsMenu = window
+        let help = NSMenu(title: localized("Help"))
+        help.addItem(item("Nivlet Help", actions.showHelp, key: "?"))
+        main.addItem(submenu(help, title: localized("Help")))
+        NSApp.helpMenu = help
         return main
     }
 
-    private func appMenu(openSettings: Selector, checkForUpdates: Selector) -> NSMenu {
+    private func appMenu(_ actions: Actions) -> NSMenu {
         let menu = NSMenu(title: "Nivlet")
         menu.addItem(item("About Nivlet", #selector(NSApplication.orderFrontStandardAboutPanel(_:))))
-        menu.addItem(item("Check for Updates...", checkForUpdates))
+        menu.addItem(item("Check for Updates...", actions.checkForUpdates))
         menu.addItem(.separator())
-        menu.addItem(item("Settings…", openSettings, key: ","))
+        menu.addItem(item("Settings…", actions.openSettings, key: ","))
         menu.addItem(.separator())
         let services = NSMenu(title: localized("Services"))
         menu.addItem(submenu(services, title: localized("Services")))
@@ -35,6 +49,18 @@ struct MainMenu {
         menu.addItem(item("Show All", #selector(NSApplication.unhideAllApplications(_:))))
         menu.addItem(.separator())
         menu.addItem(item("Quit Nivlet", #selector(NSApplication.terminate(_:)), key: "q"))
+        return menu
+    }
+
+    private func fileMenu(_ actions: Actions) -> NSMenu {
+        let menu = NSMenu(title: localized("File"))
+        menu.addItem(item("Reload Config", actions.reload, key: "R"))
+        menu.addItem(item("Open Config", actions.showConfiguration, key: "o"))
+        menu.addItem(.separator())
+        menu.addItem(item("Console...", actions.openConsole, key: "r"))
+        menu.addItem(.separator())
+        menu.addItem(item("Page Setup…", #selector(NSApplication.runPageLayout(_:)), key: "P"))
+        menu.addItem(item("Print…", #selector(NSWindow.printWindow(_:)), key: "p"))
         return menu
     }
 

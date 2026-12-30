@@ -23,10 +23,35 @@ final class SettingsWindow: NSObject, NSWindowDelegate, WKScriptMessageHandler {
             injectionTime: .atDocumentStart, forMainFrameOnly: true))
         #endif
         window.title = title
+        window.backgroundColor = .windowBackgroundColor
+        window.titlebarAppearsTransparent = true
+        showBrand(title)
         window.isReleasedWhenClosed = false
         window.contentView = webView
         window.delegate = self
         webView.loadFileURL(page, allowingReadAccessTo: page.deletingLastPathComponent())
+    }
+
+    private func showBrand(_ title: String) {
+        guard let close = window.standardWindowButton(.closeButton), let titlebar = close.superview else { return }
+        window.titleVisibility = .hidden
+        let icon = NSImageView(image: NSApp.applicationIconImage)
+        icon.imageScaling = .scaleProportionallyUpOrDown
+        icon.setAccessibilityLabel("Nivlet")
+        let label = NSTextField(labelWithString: title)
+        label.font = .boldSystemFont(ofSize: 13)
+        label.textColor = .secondaryLabelColor
+        let brand = NSStackView(views: [icon, label])
+        brand.alignment = .centerY
+        brand.spacing = 6
+        brand.translatesAutoresizingMaskIntoConstraints = false
+        titlebar.addSubview(brand)
+        NSLayoutConstraint.activate([
+            icon.widthAnchor.constraint(equalToConstant: 16),
+            icon.heightAnchor.constraint(equalToConstant: 16),
+            brand.centerXAnchor.constraint(equalTo: titlebar.centerXAnchor),
+            brand.centerYAnchor.constraint(equalTo: close.centerYAnchor)
+        ])
     }
 
     var isVisible: Bool { window.isVisible }

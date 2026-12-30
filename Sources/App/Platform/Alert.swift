@@ -4,7 +4,7 @@ enum Alert {
     struct Style {
         var textSize: CGFloat = 27
         var radius: CGFloat = 27
-        var padding: CGFloat = 18
+        var padding: CGFloat = 13.5
         var fadeIn: TimeInterval = 0.15
         var fadeOut: TimeInterval = 0.15
 
@@ -14,20 +14,26 @@ enum Alert {
     }
 
     private static var visible: [NSPanel] = []
-    private static let spacing: CGFloat = 8
+    private static let spacing: CGFloat = 3
+    private static let strokeWidth: CGFloat = 2
 
     @discardableResult
     static func show(_ message: String, style: Style = .standard, duration: TimeInterval = 2) -> NSPanel? {
         guard let screen = NSScreen.main ?? NSScreen.screens.first else { return nil }
-        let label = NSTextField(labelWithString: message)
+        let label = NSTextField(wrappingLabelWithString: message)
+        label.isSelectable = false
         label.font = .systemFont(ofSize: style.textSize)
         label.textColor = .white
         label.alignment = .center
         label.maximumNumberOfLines = 0
         label.preferredMaxLayoutWidth = screen.visibleFrame.width * 0.6
-        let textSize = label.fittingSize
-        let size = NSSize(width: textSize.width + style.padding * 2, height: textSize.height + style.padding * 2)
-        let top = visible.last.map { $0.frame.minY - spacing } ?? screen.frame.midY + size.height / 2
+        let labelSize = label.fittingSize
+        var textSize = (message as NSString).size(withAttributes: [.font: label.font!])
+        if textSize.width > label.preferredMaxLayoutWidth { textSize = labelSize }
+        let size = NSSize(width: textSize.width.rounded(.up) + style.padding * 2 + strokeWidth, height: textSize.height + style.padding * 2 + strokeWidth)
+        let previous = visible.last { $0.screen == screen }
+        var top = previous.map { $0.frame.minY - spacing } ?? screen.frame.maxY - (screen.frame.height * (1 - 1 / 1.55) + 55)
+        if top < screen.frame.minY { top = screen.frame.maxY }
         let panel = NSPanel(contentRect: NSRect(x: screen.frame.midX - size.width / 2, y: top - size.height, width: size.width, height: size.height),
                             styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         panel.isOpaque = false
@@ -40,7 +46,9 @@ enum Alert {
         background.wantsLayer = true
         background.layer?.backgroundColor = NSColor.black.withAlphaComponent(0.75).cgColor
         background.layer?.cornerRadius = style.radius
-        label.frame = NSRect(x: style.padding, y: style.padding, width: textSize.width, height: textSize.height)
+        background.layer?.borderColor = NSColor.white.cgColor
+        background.layer?.borderWidth = strokeWidth / 2
+        label.frame = NSRect(x: (size.width - labelSize.width) / 2, y: (size.height - labelSize.height) / 2, width: labelSize.width, height: labelSize.height)
         background.addSubview(label)
         panel.contentView = background
         panel.alphaValue = 0
