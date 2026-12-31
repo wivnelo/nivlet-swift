@@ -4,71 +4,110 @@ Native Swift/AppKit rewrite of [Nivlet for Mac](https://github.com/wivnelo/Nivle
 
 Ported from `wivnelo/Nivlet` at `6fd4c8f` (2.1.3 / Build 70). Upgrades from 2.1.3 keep the same Bundle ID, settings keys, clipboard history folder, Sparkle feed and key.
 
+## Install
+
+Nivlet needs an Apple Silicon Mac with macOS 13 or later. Download the signed and notarized DMG from the [latest release](https://github.com/wivnelo/Nivlet/releases/latest) and drag `Nivlet.app` to Applications, or let an [AI agent](#install-with-an-ai-agent) do it. From 2.1.3, you can also use **About → Check for Updates**.
+
+### Size
+
+The native rewrite no longer ships the Hammerspoon and Lua runtime:
+
+| | 2.1.3 (Build 70) | 3.0.0 (Build 75) | Change |
+|---|---:|---:|---:|
+| ZIP download | 8.20 MB | 1.30 MB | −84% |
+| DMG download | 9.37 MB | 1.93 MB | −79% |
+| Installed app | 25.5 MB | 3.0 MB | −88% |
+
+Measured from the published arm64 files (1 MB = 1,000,000 bytes). The installed size is the total size of the files in `Nivlet.app`, without your settings and history.
+
 ## Install with an AI agent
 
-The signed and notarized 3.0.0 release is on [Nivlet for Mac](https://github.com/wivnelo/Nivlet/releases/latest). To install from source instead, a coding agent that can run shell commands on your Mac, such as Claude Code or Codex, can build it for you. You need an Apple Silicon Mac with Xcode 26 or later (the full app, not only the Command Line Tools).
-
-Paste this into the agent:
+A coding agent that can run shell commands on your Mac, such as Claude Code or Codex, can install the release for you. Paste this into the agent:
 
 ```text
-Install Nivlet on this Mac from https://github.com/wivnelo/nivlet-swift.
-Follow "Steps for the agent" in its README exactly, and stop and tell me if a step fails.
+Install Nivlet on this Mac. Read https://github.com/wivnelo/nivlet-swift/blob/main/README.md
+and follow "Steps for the agent" exactly. Stop and tell me if a step fails.
 ```
 
-The build **replaces an installed Nivlet** and uses its settings and clipboard history.
+An installed Nivlet is replaced; its settings and clipboard history folder are kept.
 
 ### Steps for the agent
 
-1. Check the Mac. Continue only if this prints `arm64` and Xcode 26 or later:
+Run each block in order and continue only if it succeeds. Never disable Gatekeeper or SIP, remove quarantine attributes or use `sudo`.
+
+1. Check the Mac. Continue only if it prints `arm64` and macOS 13 or later:
 
    ```sh
    uname -m
-   xcodebuild -version
+   sw_vers -productVersion
    ```
 
-   If `xcodebuild` reports the Command Line Tools but Xcode is installed, run `export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` in the shell used for the build. Leave installing Xcode or accepting its license to the user.
-
-2. Get the source and build it. The build downloads Sparkle 2.10.0 from GitHub, checks its SHA-256, signs the app locally (ad hoc) and verifies the signature:
+2. Download the latest release, as listed in Nivlet's update feed, and check its SHA-256:
 
    ```sh
-   git clone https://github.com/wivnelo/nivlet-swift.git
-   cd nivlet-swift
-   sh scripts/test.sh
-   sh scripts/build.sh Release
+   rm -rf /tmp/nivlet-install && mkdir /tmp/nivlet-install && cd /tmp/nivlet-install &&
+   curl -fsSLO https://wivnelo.github.io/Nivlet/appcast.xml &&
+   zip=$(sed -n 's/.*<enclosure[^>]* url="\([^"]*-arm64\.zip\)".*/\1/p' appcast.xml | head -n 1) &&
+   curl -fsSLO "$zip" && curl -fsSLO "${zip%.zip}.sha256" &&
+   grep '\.zip$' Nivlet-*.sha256 | shasum -a 256 -c - &&
+   ditto -x -k Nivlet-*.zip .
    ```
 
-   The app is `build/Release/Nivlet.app`. Do not install the Debug build.
-
-3. If `/Applications/Nivlet.app` exists, **ask the user before replacing it**. Once they agree, ask them to save any open settings and quit Nivlet from its menu, then back up the app, preferences and data:
+3. Check that the app is signed by Nivlet's developer and notarized by Apple. The second command must print `accepted` and `source=Notarized Developer ID`:
 
    ```sh
-   backup="$HOME/Nivlet-backup-$(date +%Y%m%d-%H%M%S)"
-   mkdir -m 700 "$backup"
-   ditto -c -k --keepParent /Applications/Nivlet.app "$backup/Nivlet.app.zip"
-   defaults export dev.local.DesktopToolkit "$backup/preferences.plist"
-   data="$HOME/Library/Application Support/dev.local.DesktopToolkit"
-   if [ -d "$data" ]; then ditto "$data" "$backup/data"; fi
+   codesign --verify --deep --strict -R='anchor apple generic and certificate leaf[subject.OU] = "3Z4GD8C2JP"' /tmp/nivlet-install/Nivlet.app &&
+   spctl --assess --type execute --verbose /tmp/nivlet-install/Nivlet.app
    ```
 
-   The backup can contain clipboard history in plain text: do not read or upload it. Continue only if every command succeeded.
-
-4. Install and open the app:
+4. If `/Applications/Nivlet.app` does not exist, go to step 5. Otherwise compare the installed and downloaded builds:
 
    ```sh
-   rm -rf /Applications/Nivlet.app
-   ditto build/Release/Nivlet.app /Applications/Nivlet.app
-   codesign --verify --deep --strict /Applications/Nivlet.app
-   open /Applications/Nivlet.app
+   defaults read /Applications/Nivlet.app/Contents/Info CFBundleVersion
+   defaults read /tmp/nivlet-install/Nivlet.app/Contents/Info CFBundleVersion
    ```
 
-5. Tell the user where the backup is and what is left for them to do. Do not change these settings for them:
+   If they are the same, tell the user it is already installed and stop. If not, **ask the user before replacing it**. Once they agree, ask them to save any open settings and quit Nivlet from its menu, then back up the app, preferences and data:
+
+   ```sh
+   ! pgrep -x Nivlet &&
+   backup="$HOME/Nivlet-backup-$(date +%Y%m%d-%H%M%S)" &&
+   data="$HOME/Library/Application Support/dev.local.DesktopToolkit" &&
+   mkdir -m 700 "$backup" &&
+   ditto -c -k --keepParent /Applications/Nivlet.app "$backup/Nivlet.app.zip" &&
+   defaults export dev.local.DesktopToolkit "$backup/preferences.plist" &&
+   if [ -d "$data" ]; then ditto "$data" "$backup/data"; fi &&
+   echo "$backup"
+   ```
+
+   If this prints only a number, Nivlet is still running. The backup can contain clipboard history in plain text: do not read or upload it.
+
+5. Install and open the app:
+
+   ```sh
+   rm -rf /Applications/Nivlet.app &&
+   ditto /tmp/nivlet-install/Nivlet.app /Applications/Nivlet.app &&
+   codesign --verify --deep --strict /Applications/Nivlet.app &&
+   open /Applications/Nivlet.app &&
+   rm -rf /tmp/nivlet-install
+   ```
+
+6. Tell the user which version is installed, where the backup is, and what is left for them to do. Do not change these settings for them:
    - Click the **N** in the menu bar, choose **Settings…**, turn on the tools they want and save.
    - Allow Nivlet under System Settings → Privacy & Security: **Accessibility** for window actions, Option-paste and selection translation, **Screen Recording** for screenshots. If an old Nivlet entry is on but has no effect, remove it and add `/Applications/Nivlet.app` again.
    - For browser routing, set Nivlet as the default browser.
 
-Never disable Gatekeeper or SIP, and do not use `sudo`.
+### Install from source
 
-To update a source build, run `git pull` and repeat steps 2–5; macOS may ask for the permissions again, because the local signature changes with each build. Do not use **Check for Updates**: a source build has build number 1, so the update feed offers the signed release (build 75 or later) and installing it replaces your build. To go back to a release, quit Nivlet and install it from [Nivlet for Mac](https://github.com/wivnelo/Nivlet/releases/latest).
+Use the release unless you want to change the code. With Xcode 26 or later (the full app, not only the Command Line Tools), build the app, then quit Nivlet and replace `/Applications/Nivlet.app` with `build/Release/Nivlet.app`:
+
+```sh
+git clone https://github.com/wivnelo/nivlet-swift.git
+cd nivlet-swift
+sh scripts/build.sh Release
+```
+
+A source build shares the release's Bundle ID and settings, but is signed locally, so macOS may ask for the permissions again after each build. Its build number is 1, so **Check for Updates** offers the signed release, which replaces your build.
 
 ## Build and test
 
