@@ -154,6 +154,7 @@ Debug builds use their own Bundle ID, so they never read or write the settings o
 - [x] Tests: Lua logic ported to Swift suites; settings page JS tests and UI groups; OCR recognition
 - [x] Packaging: Developer ID signing, notarization, ULFO DMG, signed update feed
 - [x] 3.0.0 (Build 75) released from `359cbef`
+- [x] 3.0.1 (Build 76): opens XHTML files, so System Settings lists Nivlet as a default browser
 - [x] Sparkle upgrade 2.1.3 → 3.0.0 (Build 71) on an M1 Pro with a local feed: settings, clipboard history and permissions kept
 
 The main menu has the same menus as 2.1.3. Three File and Help commands act on what replaced the Lua runtime: Reload Config reopens Nivlet, Open Config shows its preferences file in Finder, and Console opens the macOS Console. Nivlet Help opens the website.
