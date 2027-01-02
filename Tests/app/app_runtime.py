@@ -45,11 +45,20 @@ def check_links(work):
     page = 'https://example.com/docs/page.html'
     opened = cold_launch(work, page)
     assert opened == [page], f'web link ending in .html: {opened}'
-    file = work / '预览 page.html'
-    file.write_text('<p>preview</p>')
-    urls = cold_launch(work, str(file))
-    assert len(urls) == 1 and urls[0].startswith('file://'), urls
-    assert Path(unquote(urlparse(urls[0]).path)).resolve() == file.resolve(), urls
+    for name in ['预览 page.html', '预览 page.xhtml']:
+        file = work / name
+        file.write_text('<html xmlns="http://www.w3.org/1999/xhtml"><head><title>p</title></head><body/></html>')
+        urls = cold_launch(work, str(file))
+        assert len(urls) == 1 and urls[0].startswith('file://'), urls
+        assert Path(unquote(urlparse(urls[0]).path)).resolve() == file.resolve(), urls
+
+
+def check_browser_declaration():
+    """System Settings lists only apps that declare all of these as default browsers."""
+    info = plistlib.loads((app / 'Contents/Info.plist').read_bytes())
+    schemes = {scheme for entry in info['CFBundleURLTypes'] for scheme in entry['CFBundleURLSchemes']}
+    types = {kind for entry in info['CFBundleDocumentTypes'] for kind in entry['LSItemContentTypes']}
+    assert {'http', 'https'} <= schemes and {'public.html', 'public.xhtml'} <= types, f'{schemes} {types}'
 
 
 def check_handoff(work):
@@ -92,6 +101,7 @@ def check_main_menu():
 failures = 0
 with tempfile.TemporaryDirectory() as directory:
     for name, check in [('links reach the browser, including the one that launches the app', lambda: check_links(Path(directory))),
+                        ('app declares what System Settings requires of a default browser', check_browser_declaration),
                         ('a page handed off from another device reaches the browser', lambda: check_handoff(Path(directory))),
                         ('settings page shows network speed while the menu bar reading is off', check_network_speed),
                         ('clipboard menu shows its icon, thumbnail and image preview', lambda: check_clipboard_menu(Path(directory))),

@@ -5,6 +5,7 @@ enum LocalFileState {
 }
 
 enum LocalHTML {
+    static let extensions: Set = ["html", "htm", "xhtml", "xht"]
     private static let pathCharacters = Set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~/".utf8)
     private static let suffixCharacters = Set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~!$&'()*+,;=:@/?".utf8)
 
@@ -24,7 +25,7 @@ enum LocalHTML {
         if path.split(separator: "/").contains(where: { $0 == "." || $0 == ".." }) { throw invalid }
         let lastComponent = path.split(separator: "/", omittingEmptySubsequences: false).last ?? ""
         guard let dot = lastComponent.lastIndex(of: "."), lastComponent.index(after: dot) != lastComponent.endIndex,
-              ["html", "htm"].contains(lastComponent[lastComponent.index(after: dot)...].lowercased()) else { throw Failure("本地文件仅支持 .html 和 .htm") }
+              extensions.contains(lastComponent[lastComponent.index(after: dot)...].lowercased()) else { throw Failure("本地文件仅支持 .html、.htm、.xhtml 和 .xht") }
         var suffix = String(rest[pathEnd...])
         var normalizedSuffix = ""
         if suffix.hasPrefix("?") {

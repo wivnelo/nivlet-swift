@@ -105,7 +105,7 @@ func moduleConfigTests() {
 }
 
 func browserTests() {
-    let files: [String: LocalFileState] = ["/previews/A.html": .file, "/previews/B.HTM": .file, "/previews/中文 空格 #?%25.html": .file,
+    let files: [String: LocalFileState] = ["/previews/A.html": .file, "/previews/B.HTM": .file, "/previews/C.xhtml": .file, "/previews/D.XHT": .file, "/previews/中文 空格 #?%25.html": .file,
                                            "/previews/literal%2F.html": .file, "/previews/unreadable.html": .unreadable]
     var checked: [String] = []
     let state: (String) -> LocalFileState = { checked.append($0); return files[$0] ?? .missing }
@@ -166,6 +166,7 @@ func browserTests() {
     }
     suite("Local HTML normalization") {
         let valid = [("file:///previews/A.html", "file:///previews/A.html"), ("FILE://LOCALHOST/previews/B.HTM", "file:///previews/B.HTM"),
+                     ("file:///previews/C.xhtml", "file:///previews/C.xhtml"), ("file:///previews/D.XHT", "file:///previews/D.XHT"),
                      ("file:///previews/中文 空格 %23%3f%2525.html", "file:///previews/%E4%B8%AD%E6%96%87%20%E7%A9%BA%E6%A0%BC%20%23%3F%2525.html"),
                      ("file:///previews/literal%252F.html", "file:///previews/literal%252F.html"),
                      ("file:///previews/A.html?mode=preview&value=a%26b%3Dc#中文 章节", "file:///previews/A.html?mode=preview&value=a%26b%3Dc#%E4%B8%AD%E6%96%87%20%E7%AB%A0%E8%8A%82"),
@@ -182,7 +183,7 @@ func browserTests() {
                        "file:///previews/A%0.html", "file:///previews/A%GG.html", "file:///previews/A.html?bad=%", "file:///previews/A.html#bad=%0D",
                        "file:///previews/A.html?bad=%00", "file:///previews/A.html#bad=%FF", "file:///previews/" + String(repeating: "a", count: 16384) + ".html"]
         for url in invalid { expect((try? LocalHTML.normalize(url, fileState: state)) == nil, String(url.prefix(60))) }
-        expectFailure("本地文件仅支持 .html 和 .htm") { try LocalHTML.normalize("file:///previews/A.txt", fileState: state) }
+        expectFailure("本地文件仅支持 .html、.htm、.xhtml 和 .xht") { try LocalHTML.normalize("file:///previews/A.txt", fileState: state) }
         expectFailure("无法读取本地 HTML 文件") { try LocalHTML.normalize("file:///previews/unreadable.html", fileState: state) }
         for url in ["file:///previews/./A.html", "file:///previews/sub/../A.html", "file:///previews/%2e/A.html", "file:///previews/sub/%2E%2e/A.html", "file:///previews/%2E%2E/A.html"] {
             let before = checked.count

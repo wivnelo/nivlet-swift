@@ -36,6 +36,8 @@
 			<array>
 				<string>html</string>
 				<string>htm</string>
+				<string>xhtml</string>
+				<string>xht</string>
 			</array>
 			<key>CFBundleTypeName</key>
 			<string>HTML document</string>
@@ -44,6 +46,7 @@
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>public.html</string>
+				<string>public.xhtml</string>
 			</array>
 		</dict>
 	</array>
