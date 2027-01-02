@@ -41,7 +41,7 @@ final class BrowserRouter: NSObject {
     }
 
     func openFiles(_ urls: [URL]) {
-        for url in urls where url.isFileURL && ["html", "htm"].contains(url.pathExtension.lowercased()) {
+        for url in urls where url.isFileURL && LocalHTML.extensions.contains(url.pathExtension.lowercased()) {
             route(URL(fileURLWithPath: url.path, isDirectory: false).absoluteString, source: nil)
         }
     }
